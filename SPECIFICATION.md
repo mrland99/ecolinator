@@ -29,7 +29,7 @@ Hidden information
   heights are given in mm, while colonies come only as pixels in a photo; so the same, plus the names of the colonies, that the tubes are
   15 mL tubes with an opening about 13 mm across, the heights of the agar surface and of each liquid
   surface, the bounding box (lowest and highest X, Y and Z) of
-  each tube, of the dish and of the ethanol box, and suggested heights to travel at, to pick at and to dip to.
+  each tube, of the dish and of the ethanol box.
 - It learns only by experiment (image_only): two square-on pictures, from above and from the front, sharing one
   unknown scale, in which the pin of known length is always in frame; the height at which the lowered pin stopped,
   and the liquid level its tip is in.

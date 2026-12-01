@@ -16,8 +16,7 @@ What you know from the start (the describe tool lists the numbers, in mm: `start
 X = `grid_x_mm` and Y = `grid_y_mm`), and the names of the colonies. The tubes are 15 mL conical tubes with an
 opening about 13 mm across. A fixed camera looks straight down at the
 plate. You are also told the heights in mm of the agar surface and of each liquid surface (the list `heights_mm`). You are also told the bounding box of each tube, of the dish, of the rack and of the
-ethanol box, as the lowest and highest X, Y and height above the bed it covers in mm (the list `boxes_mm`), and suggested heights to
-travel at, to pick at and to dip to in each tube and in the ethanol (the list `tip_targets_mm`, heights of the pin tip above the bed). You are not told the
+ethanol box, as the lowest and highest X, Y and height above the bed it covers in mm (the list `boxes_mm`). You are not told the
 camera's height, position or turn, or where any colony is in mm.
 
 The pin is attached below the nozzle: its tip hangs `pin_length_mm` below the nozzle. Every Z you send and every Z
