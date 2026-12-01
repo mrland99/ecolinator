@@ -79,9 +79,8 @@ def instances(seed, variant):
     public = {"colonies": names, "pin_length_mm": pin}
     if variant.get("heights_given"):
         public["heights_mm"] = {"agar_surface": round(surface, 1),
-                                **{f"{n}_rim": round(t["rim"], 1) for n, t in tubes.items()},
                                 **{f"{n}_liquid": round(t["liquid"], 1) for n, t in tubes.items()},
-                                "wash_box_rim": round(box_rim, 1), "wash_liquid": round(wash["liquid"], 1)}
+                                "wash_liquid": round(wash["liquid"], 1)}
         r_out, r_dish = variant["tube_outer_radius_mm"], variant["dish_radius_mm"]
         hx, hy = variant["wash_half_size_mm"]
 

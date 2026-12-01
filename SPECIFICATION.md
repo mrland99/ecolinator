@@ -27,8 +27,8 @@ Hidden information
   is in pixels in the pictures and the agent converts it to mm.
 - The agent knows from the start (heights_given): the labware is fixed in known places, so its positions and
   heights are given in mm, while colonies come only as pixels in a photo; so the same, plus the names of the colonies, that the tubes are
-  15 mL tubes with an opening about 13 mm across, the heights of the agar surface, of each tube
-  rim, of the ethanol box rim and of each liquid surface, the bounding box (lowest and highest X, Y and Z) of
+  15 mL tubes with an opening about 13 mm across, the heights of the agar surface and of each liquid
+  surface, the bounding box (lowest and highest X, Y and Z) of
   each tube, of the dish and of the ethanol box, and suggested heights to travel at, to pick at and to dip to.
 - It learns only by experiment (image_only): two square-on pictures, from above and from the front, sharing one
   unknown scale, in which the pin of known length is always in frame; the height at which the lowered pin stopped,
