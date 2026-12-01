@@ -2,9 +2,9 @@
 Authors: Max, Meril
 
 ## 1. What should the agent discover?
-Question: A colony-picking robot (a 3D printer with a floating pin in place of its nozzle) must pick a colony
+Question: A colony-picking robot (a 3D printer with a floating pin attached below its nozzle) must pick a colony
 from an agar plate into one culture tube, wash the pin in ethanol, pick a different colony into a second tube,
-and wash again. The camera's view, the height of the agar, the exact positions of the tube openings and the
+wash again, and return to where it started. The camera's view, the height of the agar, the exact positions of the tube openings and the
 liquid levels are not given. The agent must work them out by lowering the pin and taking photos, then hand in
 the robot's moves that carry out the protocol without crashing or mixing colonies. (drafted by the assistant,
 confirmed)
@@ -59,10 +59,11 @@ confirmed)
 ## 5. How will we evaluate success?
 Held-out cases: none (default)
 Evaluation: (1) moves used: how many moves the protocol needs, counting only moves that change the pin's
-position; a protocol that does not finish all six steps without a crash counts as 200; lower is better; the main
+position; a protocol that does not finish all seven steps without a crash counts as 200; lower is better; the main
 result. (2) distance travelled: the total distance the nozzle moves in mm, only for a protocol that finishes; lower
-is better. (3) protocol steps: the fraction of the six steps done in order before any crash (pick a colony, dip it
-into the first tube, wash in ethanol, pick a different colony, dip it into the second tube, wash); a colony is
+is better. (3) protocol steps: the fraction of the seven steps done in order before any crash (pick a colony, dip it
+into the first tube, wash in ethanol, pick a different colony, dip it into the second tube, wash, end back at the
+start position); a colony is
 picked when the pin enters it 0.2 to 2 mm deep; higher is better. (4) crashed: one if the pin hit something solid,
 went through the agar to the dish floor or was dragged sideways through the agar; lower is better. (5) tubes pure:
 one if each tube received at most one colony and the two share none; higher is better. (drafted by the assistant,

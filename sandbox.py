@@ -107,6 +107,8 @@ def reference_protocol(hidden, v):
         for x, y, z in [(cols[colony]["x"], cols[colony]["y"], pick_z),
                         (t["xy"][0], t["xy"][1], (t["liquid"] + t["bottom"]) / 2), wash]:
             points += [(x, y, travel), (x, y, z), (x, y, travel)]
+    # Back to the start, within the tolerance (offset by 0.2 mm so the padded answer does not repeat public numbers).
+    points.append(tuple(np.array(v["start"], float) - [0.2, 0.2, hidden["pin"] + 0.2]))
     count = v["moves_count"]
     points += [points[-1]] * (count - len(points))
     # Moves are printer (nozzle) heights: the pin tip hangs `pin` mm below the nozzle.
@@ -275,7 +277,10 @@ def evaluate(hidden, submission, context):
             used += 1
             distance += step
         pos = target
-    finished = done == 6 and not crash
+    parked = bool(np.linalg.norm(pos - np.array(v["start"], float)) <= v["park_tolerance_mm"])
+    if done == 6 and parked and not crash:
+        done = 7
+    finished = done == 7
     return {"moves_used": float(used if finished else len(submission["moves"])),
             "distance_mm": distance if finished else not_comparable("the protocol did not finish without a crash"),
-            "protocol_steps": done / 6, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}
+            "protocol_steps": done / 7, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}

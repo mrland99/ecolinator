@@ -160,7 +160,7 @@
         0,
         200
       ],
-      "meaning": "How many moves the protocol needs, counting only moves that change the pin's position; a protocol that does not finish all six steps without a crash counts as the full {{final_submission.fields.moves.count}}."
+      "meaning": "How many moves the protocol needs, counting only moves that change the pin's position; a protocol that does not finish all seven steps without a crash counts as the full {{final_submission.fields.moves.count}}."
     },
     {
       "name": "distance_mm",
@@ -169,7 +169,7 @@
         0,
         null
       ],
-      "meaning": "The total distance the nozzle travels over the protocol, in mm; only for a protocol that finishes all six steps without a crash."
+      "meaning": "The total distance the nozzle travels over the protocol, in mm; only for a protocol that finishes all seven steps without a crash."
     },
     {
       "name": "protocol_steps",
@@ -178,7 +178,7 @@
         0,
         1
       ],
-      "meaning": "The fraction of the six steps done in order before any crash: pick a colony, dip it into the first tube, wash, pick a different colony, dip it into the second tube, wash."
+      "meaning": "The fraction of the seven steps done in order before any crash: pick a colony, dip it into the first tube, wash, pick a different colony, dip it into the second tube, wash, and end back at the start position."
     },
     {
       "name": "crashed",

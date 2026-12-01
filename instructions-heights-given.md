@@ -5,7 +5,7 @@ the steel bed.
 On the bed sit an agar plate with bacterial colonies, two culture tubes with liquid standing upright in a rack at
 the back, and an open box of ethanol beside the rack. Your job is to hand in the robot's moves for this protocol:
 pick one colony, put it into the first tube (T1), wash the pin in the ethanol, pick a different colony, put it
-into the second tube (T2), and wash the pin again. The pin must never hit anything, must not be pushed through the
+into the second tube (T2), wash the pin again, and return the nozzle to its start position. The pin must never hit anything, must not be pushed through the
 agar to the dish floor or dragged sideways through the agar, and must not carry one colony into the other tube.
 
 What you know from the start (the describe tool lists the numbers): the pin's start position, the robot coordinates of
@@ -32,4 +32,4 @@ reached in a straight line from the one before, starting from the start position
 A colony is picked when the pin tip enters it 0.2 to 2 mm below the agar surface. Dipping the tip into a tube's
 liquid passes whatever the pin carries into that tube; dipping it into the ethanol cleans the pin.
 Your protocol is scored mainly by how few moves it needs: only moves that change the pin's position count, and a
-protocol that does not finish all six steps without a crash counts as the full {{final_submission.fields.moves.count}} moves.
+protocol that does not finish all seven steps without a crash counts as the full {{final_submission.fields.moves.count}} moves.
