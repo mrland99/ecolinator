@@ -68,7 +68,7 @@
           "items": {
             "type": "number"
           },
-          "description": "The pin tip's position in the photo as [column, row] in pixels, or null if it is outside the photo."
+          "description": "Heights-given version only: the pin tip's position in the photo as [column, row] in pixels, or null if it is outside the photo."
         },
         "grid_px": {
           "type": "array",
@@ -89,7 +89,7 @@
               }
             }
           },
-          "description": "Each crossing of the print sheet's grid lines that the camera sees: its bed position in mm (x_mm, y_mm) and its position in the photo in pixels (u is the column, v the row). Crossings hidden under the dish or outside the photo are left out."
+          "description": "Heights-given version only: each crossing of the print sheet's grid lines that the camera sees: its bed position in mm (x_mm, y_mm) and its position in the photo in pixels (u is the column, v the row). Crossings hidden under the dish or outside the photo are left out."
         },
         "colonies_px": {
           "type": "object",
@@ -107,15 +107,20 @@
               }
             }
           },
-          "description": "Each colony's centre in the photo (u is the column, v the row) and its apparent diameter, all in pixels."
+          "description": "Heights-given version only: each colony's centre in the photo (u is the column, v the row) and its apparent diameter, all in pixels."
+        },
+        "top_image": {
+          "type": "string",
+          "description": "Image-only version: the path of a PNG taken square-on from straight above the bed."
+        },
+        "side_image": {
+          "type": "string",
+          "description": "Image-only version: the path of a PNG taken square-on from the front, sharing the top image's horizontal scale and offset."
         }
       },
       "required": [
         "pin_stopped_at",
-        "liquid_at",
-        "pin_tip_px",
-        "grid_px",
-        "colonies_px"
+        "liquid_at"
       ],
       "additionalProperties": false
     }
@@ -212,7 +217,7 @@
   ],
   "variants": [
     {
-      "name": "full",
+      "name": "image_only",
       "budget": 14,
       "settings": {
         "start_mm": [
@@ -267,8 +272,10 @@
           "C11",
           "C12"
         ],
-        "heights_given": false
-      }
+        "heights_given": false,
+        "image_only": true
+      },
+      "instructions": "instructions-image-only.md"
     },
     {
       "name": "heights_given",
@@ -326,7 +333,8 @@
           "C11",
           "C12"
         ],
-        "heights_given": true
+        "heights_given": true,
+        "image_only": false
       },
       "instructions": "instructions-heights-given.md"
     }
@@ -355,6 +363,78 @@
       "variant": null,
       "note": "Changed after the last review: the shortcut now dips the pin tip to typical depths from the stated pin length instead of fixed nozzle heights, so it fails only through the parallax and the tube offsets it names. The saved answers predate it.",
       "by": "assistant"
+    },
+    {
+      "test": "F2",
+      "variant": "image_only",
+      "by": "assistant",
+      "note": "Intended. The numbers 200 and 210 in the image-only instructions are parts of red-green-blue colour codes, not settings.",
+      "measured": {
+        "numbers": [
+          {
+            "where": "instructions-image-only.md",
+            "number": "210",
+            "equals": [
+              "experiment.request_schema.properties.y.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.y.maximum (image_only)",
+              "experiment.request_schema.properties.y.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.y.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "200",
+            "equals": [
+              "experiment.request_schema.properties.z.maximum (image_only)",
+              "final_submission.fields.moves.count (image_only)",
+              "final_submission.fields.moves.item.properties.step.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.z.maximum (image_only)",
+              "experiment.request_schema.properties.z.maximum (heights_given)",
+              "final_submission.fields.moves.count (heights_given)",
+              "final_submission.fields.moves.item.properties.step.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.z.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "200",
+            "equals": [
+              "experiment.request_schema.properties.z.maximum (image_only)",
+              "final_submission.fields.moves.count (image_only)",
+              "final_submission.fields.moves.item.properties.step.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.z.maximum (image_only)",
+              "experiment.request_schema.properties.z.maximum (heights_given)",
+              "final_submission.fields.moves.count (heights_given)",
+              "final_submission.fields.moves.item.properties.step.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.z.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "200",
+            "equals": [
+              "experiment.request_schema.properties.z.maximum (image_only)",
+              "final_submission.fields.moves.count (image_only)",
+              "final_submission.fields.moves.item.properties.step.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.z.maximum (image_only)",
+              "experiment.request_schema.properties.z.maximum (heights_given)",
+              "final_submission.fields.moves.count (heights_given)",
+              "final_submission.fields.moves.item.properties.step.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.z.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "210",
+            "equals": [
+              "experiment.request_schema.properties.y.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.y.maximum (image_only)",
+              "experiment.request_schema.properties.y.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.y.maximum (heights_given)"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

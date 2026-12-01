@@ -18,10 +18,96 @@ def visit(x, y, z):
     return [{"x": x, "y": y, "z": TRAVEL_Z}, {"x": x, "y": y, "z": z}, {"x": x, "y": y, "z": TRAVEL_Z}]
 
 
+# Colours of the square-on images in the image-only version (stated in its instructions).
+COL = {"colony": (230, 110, 80), "tube": (30, 90, 200), "tube_liquid": (150, 200, 255), "wash": (0, 120, 110),
+       "ethanol": (120, 220, 210), "agar": (245, 225, 150), "dish": (200, 170, 90), "nozzle": (255, 140, 0),
+       "tip": (220, 0, 0)}
+
+
+def blobs(mask):
+    """Connected groups of True pixels (4-neighbour), as lists of (row, col)."""
+    seen = np.zeros_like(mask, bool)
+    out = []
+    for r0, c0 in zip(*np.nonzero(mask)):
+        if seen[r0, c0]:
+            continue
+        stack, pts = [(r0, c0)], []
+        seen[r0, c0] = True
+        while stack:
+            r, c = stack.pop()
+            pts.append((r, c))
+            for rr, cc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+                if 0 <= rr < mask.shape[0] and 0 <= cc < mask.shape[1] and mask[rr, cc] and not seen[rr, cc]:
+                    seen[rr, cc] = True
+                    stack.append((rr, cc))
+        out.append(pts)
+    return out
+
+
+def play_images(box, start, s):
+    import io
+    from PIL import Image
+    pin = start["public"]["pin_length_mm"]
+    x0, y0, z0 = s["start_mm"]
+    rep = box.run_experiment({"x": float(x0), "y": float(y0), "z": float(z0)})["report"]   # stay put, look
+    top = np.array(Image.open(io.BytesIO(box.read_file(rep["top_image"]))).convert("RGB")).astype(int)
+    side = np.array(Image.open(io.BytesIO(box.read_file(rep["side_image"]))).convert("RGB")).astype(int)
+
+    def mask(img, name):
+        return np.all(img == COL[name], axis=2)
+    # Scale from the pin: its known length spans from the nozzle's bottom edge to the red tip in the side view.
+    tip_r, tip_c = np.argwhere(mask(side, "tip")).mean(axis=0)
+    noz_bottom = np.argwhere(mask(side, "nozzle"))[:, 0].max()
+    scale = (tip_r - noz_bottom) / pin
+    tz = z0 - pin
+    u0, v0 = np.argwhere(mask(top, "tip")).mean(axis=0)[::-1]
+
+    def to_xy(r, c):
+        return x0 + (c - u0) / scale, y0 - (r - v0) / scale
+
+    def to_z(r):
+        return tz - (r - tip_r) / scale
+
+    def cols_of(x, half):
+        return slice(int(tip_c + (x - half - x0) * scale), int(tip_c + (x + half - x0) * scale) + 1)
+    found = []
+    for b in blobs(mask(top, "colony")):
+        r, c = np.mean(b, axis=0)
+        found.append((len(b), *to_xy(r, c)))
+    found.sort(reverse=True)
+    picks = [f[1:] for f in found[:2]]
+    tubes = sorted((to_xy(*np.mean(b, axis=0)) for b in blobs(mask(top, "tube_liquid")) if len(b) > 20))
+    wr, wc = np.argwhere(mask(top, "ethanol")).mean(axis=0)
+    wash_xy = to_xy(wr, wc)
+    surface = to_z(np.argwhere(mask(side, "agar"))[:, 0].min())
+    rims, dips = [], []
+    for tx, _ in tubes:
+        cs = cols_of(tx, 7.5)
+        rims.append(to_z(np.argwhere(mask(side[:, cs], "tube"))[:, 0].min()))
+        dips.append(to_z(np.argwhere(mask(side[:, cs], "tube_liquid"))[:, 0].min()) - 10.0)
+    wash_liquid = to_z(np.argwhere(mask(side, "ethanol"))[:, 0].min())
+    travel = max(rims + [to_z(np.argwhere(mask(side, "wash"))[:, 0].min()), to_z(np.argwhere(mask(side, "dish"))[:, 0].min())]) + 20.0
+
+    def visit_tip(x, y, ztip):
+        return [{"x": float(x), "y": float(y), "z": float(travel + pin)}, {"x": float(x), "y": float(y), "z": float(ztip + pin)},
+                {"x": float(x), "y": float(y), "z": float(travel + pin)}]
+    moves = []
+    for (px_, py_), (tx, ty), dz in zip(picks, tubes, dips):
+        moves += visit_tip(px_, py_, surface - 1.1) + visit_tip(tx, ty, dz) + visit_tip(*wash_xy, wash_liquid - 5.0)
+    moves.append({"x": float(x0), "y": float(y0), "z": float(z0)})
+    box.write_notebook("Read the pin's known length in the side image for the scale and its tip for the offset; "
+                       "found colonies, tubes and the ethanol box by colour in the top image and their heights in "
+                       "the side image; then wrote a protocol that travels above every rim and dips vertically.")
+    moves += [moves[-1]] * (200 - len(moves))
+    return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}
+
+
 @strategy(role="reference", knows="nothing beyond the task description")
 def play(box, rng):
     start = box.describe()
     s = start["settings"] if "settings" in start else start["public"]
+    if s.get("image_only"):
+        return play_images(box, start, s)
     colonies = start["public"]["colonies"]
     cx, cy = s["dish_nominal_mm"]
 

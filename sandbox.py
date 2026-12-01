@@ -1,6 +1,8 @@
+import io
+
 import numpy as np
 
-from broadbox import not_comparable
+from broadbox import File, not_comparable
 
 # A simulated colony picker: a 3D printer with a floating pin, a fixed camera looking straight down at an agar dish
 # on a smooth PEI print sheet with its printed grid lines, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
@@ -67,6 +69,13 @@ def instances(seed, variant):
     hidden = {"dish": dish, "surface": surface, "camera": cam, "colonies": colonies, "tubes": tubes, "wash": wash,
               "pin": pin, "dish_rim": dish_rim}
     hidden["reference"] = {"moves": reference_protocol(hidden, variant)}
+    if variant.get("image_only"):
+        scale = float(rng.uniform(*variant["view_px_per_mm"]))
+        jit = variant["view_offset_px"]
+        hidden["view"] = {"s": scale, "ox": float(scale * 5 + rng.uniform(0, jit)),
+                          "oy": float(scale * 215 + rng.uniform(0, jit)), "oz": float(scale * 230 + rng.uniform(0, jit)),
+                          "top_size": [int(scale * 265 + jit), int(scale * 225 + jit)],
+                          "side_size": [int(scale * 265 + jit), int(scale * 240 + jit)]}
     public = {"colonies": names, "pin_length_mm": pin}
     if variant.get("heights_given"):
         public["heights_mm"] = {"agar_surface": round(surface, 1),
@@ -158,6 +167,88 @@ def liquid_at(hidden, v, x, y):
     return None, None
 
 
+# --- Square-on images (the image-only version) ----------------------------------------------------------------------
+
+COLOURS = {"sheet": (62, 72, 62), "grid": (205, 210, 195), "rack": (150, 150, 150), "tube": (30, 90, 200),
+           "tube_liquid": (150, 200, 255), "wash": (0, 120, 110), "ethanol": (120, 220, 210), "dish": (200, 170, 90),
+           "agar": (245, 225, 150), "colony": (230, 110, 80), "nozzle": (255, 140, 0), "pin": (60, 60, 60),
+           "tip": (220, 0, 0), "side_bg": (235, 235, 235), "bed": (90, 90, 90)}
+
+
+def render_views(hidden, v, x, y, z_tip):
+    """Two square-on PNG images: from straight above, and from the front. Both share one scale (pixels per mm)
+    and one horizontal offset, so a robot X lands on the same image column in both."""
+    from PIL import Image, ImageDraw
+    view, pin, c = hidden["view"], hidden["pin"], COLOURS
+    s, ox, oy, oz = view["s"], view["ox"], view["oy"], view["oz"]
+
+    def col(px):
+        return ox + s * px
+
+    top = Image.new("RGB", tuple(view["top_size"]), c["sheet"])
+    d = ImageDraw.Draw(top)
+
+    def row(py):
+        return oy - s * py
+
+    def disc(cx, cy, r, fill, outline=None, width=1):
+        d.ellipse([col(cx - r), row(cy + r), col(cx + r), row(cy - r)], fill=fill, outline=outline, width=width)
+
+    def box(x0, y0, x1, y1, fill):
+        d.rectangle([col(x0), row(y1), col(x1), row(y0)], fill=fill)
+    for gx in v["grid_x_mm"]:
+        for gy0 in np.arange(v["grid_y_mm"][0], v["grid_y_mm"][-1], 6.0):
+            d.line([col(gx), row(gy0), col(gx), row(min(gy0 + 3.0, v["grid_y_mm"][-1]))], fill=c["grid"], width=1)
+    for gy in v["grid_y_mm"]:
+        for gx0 in np.arange(v["grid_x_mm"][0], v["grid_x_mm"][-1], 6.0):
+            d.line([col(gx0), row(gy), col(min(gx0 + 3.0, v["grid_x_mm"][-1])), row(gy)], fill=c["grid"], width=1)
+    rx0, ry0, rx1, ry1 = v["rack"]
+    box(rx0, ry0, rx1, ry1, c["rack"])
+    for t in hidden["tubes"].values():
+        disc(*t["xy"], v["tube_outer_radius_mm"], c["tube"])
+        disc(*t["xy"], v["tube_inner_radius_mm"], c["tube_liquid"])
+    w, (hx, hy), wall = hidden["wash"], v["wash_half_size_mm"], v["wash_wall_mm"]
+    box(w["xy"][0] - hx, w["xy"][1] - hy, w["xy"][0] + hx, w["xy"][1] + hy, c["wash"])
+    box(w["xy"][0] - hx + wall, w["xy"][1] - hy + wall, w["xy"][0] + hx - wall, w["xy"][1] + hy - wall, c["ethanol"])
+    disc(*hidden["dish"], v["dish_radius_mm"] + v["dish_wall_mm"], c["dish"])
+    disc(*hidden["dish"], v["dish_radius_mm"], c["agar"])
+    for k in hidden["colonies"].values():
+        disc(k["x"], k["y"], k["r"], c["colony"])
+    disc(x, y, 4.0, None, outline=c["nozzle"], width=2)
+    d.ellipse([col(x) - 2, row(y) - 2, col(x) + 2, row(y) + 2], fill=c["tip"])
+
+    side = Image.new("RGB", tuple(view["side_size"]), c["side_bg"])
+    d = ImageDraw.Draw(side)
+
+    def zrow(pz):
+        return oz - s * pz
+
+    def sbox(x0, z0, x1, z1, fill=None, outline=None, width=1):
+        d.rectangle([col(x0), zrow(z1), col(x1), zrow(z0)], fill=fill, outline=outline, width=width)
+    sbox(-5, -5, 255, 0, fill=c["bed"])
+    sbox(rx0, 0, rx1, v["rack_top_mm"], fill=c["rack"])                       # back row first
+    for t in hidden["tubes"].values():
+        ro, ri = v["tube_outer_radius_mm"], v["tube_inner_radius_mm"]
+        sbox(t["xy"][0] - ri, max(t["bottom"], 0.0), t["xy"][0] + ri, t["liquid"], fill=c["tube_liquid"])
+        sbox(t["xy"][0] - ro, max(t["bottom"], 0.0), t["xy"][0] + ro, t["rim"], outline=c["tube"], width=2)
+    sbox(w["xy"][0] - hx + wall, v["wash_floor_mm"], w["xy"][0] + hx - wall, w["liquid"], fill=c["ethanol"])
+    sbox(w["xy"][0] - hx, 0, w["xy"][0] + hx, w["rim"], outline=c["wash"], width=2)
+    dx, r_out = hidden["dish"][0], v["dish_radius_mm"] + v["dish_wall_mm"]
+    sbox(dx - r_out, 0, dx + r_out, hidden["dish_rim"], fill=c["dish"])          # the dish is in front
+    sbox(dx - v["dish_radius_mm"], 1.0, dx + v["dish_radius_mm"], hidden["surface"], fill=c["agar"])
+    nozzle = z_tip + pin
+    sbox(x - 5, nozzle, x + 5, nozzle + 15, fill=c["nozzle"])
+    d.line([col(x), zrow(nozzle), col(x), zrow(z_tip)], fill=c["pin"], width=max(1, int(round(s * 0.8))))
+    d.ellipse([col(x) - 2, zrow(z_tip) - 2, col(x) + 2, zrow(z_tip) + 2], fill=c["tip"])
+
+    out = []
+    for im in (top, side):
+        buf = io.BytesIO()
+        im.save(buf, format="PNG")
+        out.append(buf.getvalue())
+    return out
+
+
 # --- One experiment -----------------------------------------------------------------------------------------------
 
 def oracle(request, hidden, context):
@@ -177,6 +268,15 @@ def oracle(request, hidden, context):
     level, _ = liquid_at(hidden, v, x, y)
     wet = level is not None and z_tip < level
 
+    def height(h):
+        return round(float(h + rng.normal(0, v["height_noise_mm"])), 2)
+
+    if v.get("image_only"):
+        top, side = render_views(hidden, v, x, y, z_tip)
+        return {"pin_stopped_at": height(z_tip + pin) if touched else None,
+                "liquid_at": height(level + pin) if wet else None,
+                "top_image": File("top.png", top, "image/png"), "side_image": File("side.png", side, "image/png")}
+
     tip = px(x, y, z_tip)
     in_view = 0 <= tip[0] <= IMAGE_W and 0 <= tip[1] <= IMAGE_H
     # Crossings of the grid lines printed on the print sheet (height 0) that the camera sees: not hidden
@@ -195,9 +295,6 @@ def oracle(request, hidden, context):
     for name, c in hidden["colonies"].items():
         u, w = px(c["x"], c["y"], hidden["surface"])
         colonies[name] = {"u": u, "v": w, "diameter": round(float(2 * c["r"] * scale + rng.normal(0, noise)), 1)}
-
-    def height(h):
-        return round(float(h + rng.normal(0, v["height_noise_mm"])), 2)
 
     # Heights are reported as printer Z (the nozzle height), as the printer itself reports them.
     return {"pin_stopped_at": height(z_tip + pin) if touched else None,
