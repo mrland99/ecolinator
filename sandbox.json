@@ -187,7 +187,7 @@
         0,
         1
       ],
-      "meaning": "One if the pin hit something solid, went too deep into the agar or was dragged through it, otherwise zero."
+      "meaning": "One if the pin tip touched anything solid (the dish wall or floor, a tube, the rack, the ethanol box or the bed), went more than 2 mm into the agar or was dragged sideways through it, otherwise zero."
     },
     {
       "name": "tubes_pure",

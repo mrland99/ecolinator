@@ -64,8 +64,9 @@ result. (2) distance travelled: the total distance the nozzle moves in mm, only 
 is better. (3) protocol steps: the fraction of the seven steps done in order before any crash (pick a colony, dip it
 into the first tube, wash in ethanol, pick a different colony, dip it into the second tube, wash, end back at the
 start position); a colony is
-picked when the pin enters it 0.2 to 2 mm deep; higher is better. (4) crashed: one if the pin hit something solid,
-went through the agar to the dish floor or was dragged sideways through the agar; lower is better. (5) tubes pure:
+picked when the pin enters it 0.2 to 2 mm deep; higher is better. (4) crashed: one if the pin tip touched anything
+solid (the dish wall or floor, a tube, the rack, the ethanol box or the bed), went more than 2 mm into the agar or
+was dragged sideways through it; lower is better. (5) tubes pure:
 one if each tube received at most one colony and the two share none; higher is better. (drafted by the assistant,
 confirmed)
 Shortcuts: mapping the photo with the four flat markers alone, and dipping at the nominal tube and box positions

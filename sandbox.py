@@ -33,6 +33,7 @@ def instances(seed, variant):
     nominal = np.mean(list(variant["markers"].values()), axis=0)      # the dish sits between the markers
     dish = jitter(nominal, variant["dish_offset_mm"])
     surface = float(rng.uniform(*variant["surface_mm"]))
+    dish_rim = surface + float(rng.uniform(*variant["dish_rim_above_agar_mm"]))
     height = float(rng.uniform(*variant["camera_height_mm"]))
     cam = {"cx": float(nominal[0] + rng.uniform(-1, 1) * variant["camera_offset_mm"]),
            "cy": float(nominal[1] + rng.uniform(-1, 1) * variant["camera_offset_mm"]),
@@ -64,7 +65,7 @@ def instances(seed, variant):
 
     pin = round(float(rng.uniform(*variant["pin_length_mm"])), 1)
     hidden = {"dish": dish, "surface": surface, "camera": cam, "colonies": colonies, "tubes": tubes, "wash": wash,
-              "pin": pin}
+              "pin": pin, "dish_rim": dish_rim}
     hidden["reference"] = {"moves": reference_protocol(hidden, variant)}
     public = {"colonies": names, "pin_length_mm": pin}
     if variant.get("heights_given"):
@@ -80,7 +81,8 @@ def instances(seed, variant):
                     "y_min": round(cy - ay, 1), "y_max": round(cy + ay, 1),
                     "z_min": round(z0, 1), "z_max": round(z1, 1)}
         public["boxes_mm"] = {**{n: box(*t["xy"], r_out, r_out, t["bottom"], t["rim"]) for n, t in tubes.items()},
-                              "dish": box(*dish, r_dish, r_dish, 0.0, surface),
+                              "dish": box(*dish, r_dish + variant["dish_wall_mm"], r_dish + variant["dish_wall_mm"],
+                                          0.0, dish_rim),
                               "wash_box": box(*wash["xy"], hx, hy, 0.0, box_rim)}
         public["tip_targets_mm"] = {"travel": round(max(t["rim"] for t in tubes.values()) + 20.0, 1),
                                   "pick": round(surface - float(np.mean(variant["pick_depth_mm"])), 1),
@@ -135,8 +137,11 @@ def floor_at(hidden, v, x, y):
     if dx <= hx and dy <= hy:
         wall = v["wash_wall_mm"]
         return (w["rim"], "wash box wall") if (dx > hx - wall or dy > hy - wall) else (v["wash_floor_mm"], "wash box")
-    if np.hypot(x - hidden["dish"][0], y - hidden["dish"][1]) <= v["dish_radius_mm"]:
+    d = np.hypot(x - hidden["dish"][0], y - hidden["dish"][1])
+    if d <= v["dish_radius_mm"]:
         return hidden["surface"], "agar"
+    if d <= v["dish_radius_mm"] + v["dish_wall_mm"]:
+        return hidden["dish_rim"], "dish wall"
     return 0.0, "bed"
 
 
