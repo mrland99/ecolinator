@@ -62,7 +62,13 @@ def instances(seed, variant):
 
     hidden = {"dish": dish, "surface": surface, "camera": cam, "colonies": colonies, "tubes": tubes, "wash": wash}
     hidden["reference"] = {"moves": reference_protocol(hidden, variant)}
-    return {"public": {"colonies": names}, "hidden": hidden}
+    public = {"colonies": names}
+    if variant.get("heights_given"):
+        public["heights_mm"] = {"agar_surface": round(surface, 1),
+                                **{f"{n}_rim": round(t["rim"], 1) for n, t in tubes.items()},
+                                **{f"{n}_liquid": round(t["liquid"], 1) for n, t in tubes.items()},
+                                "wash_box_rim": round(box_rim, 1), "wash_liquid": round(wash["liquid"], 1)}
+    return {"public": public, "hidden": hidden}
 
 
 def reference_protocol(hidden, v):

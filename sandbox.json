@@ -183,7 +183,7 @@
   ],
   "variants": [
     {
-      "name": "default",
+      "name": "full",
       "budget": 14,
       "settings": {
         "markers": {
@@ -236,8 +236,68 @@
           "C10",
           "C11",
           "C12"
-        ]
+        ],
+        "heights_given": false
       }
+    },
+    {
+      "name": "heights_given",
+      "budget": 14,
+      "settings": {
+        "markers": {
+          "M0": [
+            70,
+            30
+          ],
+          "M1": [
+            180,
+            30
+          ],
+          "M2": [
+            70,
+            140
+          ],
+          "M3": [
+            180,
+            140
+          ]
+        },
+        "tubes": {
+          "T1": [
+            95,
+            185
+          ],
+          "T2": [
+            125,
+            185
+          ]
+        },
+        "wash_box": [
+          195,
+          185
+        ],
+        "start": [
+          240,
+          105,
+          180
+        ],
+        "colonies": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12"
+        ],
+        "heights_given": true
+      },
+      "instructions": "instructions-heights-given.md"
     }
   ]
 }
