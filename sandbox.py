@@ -60,9 +60,11 @@ def instances(seed, variant):
     wash = {"xy": jitter(variant["wash_box"], variant["wash_offset_mm"]), "rim": box_rim,
             "liquid": box_rim - float(rng.uniform(*variant["wash_liquid_below_rim_mm"]))}
 
-    hidden = {"dish": dish, "surface": surface, "camera": cam, "colonies": colonies, "tubes": tubes, "wash": wash}
+    pin = round(float(rng.uniform(*variant["pin_length_mm"])), 1)
+    hidden = {"dish": dish, "surface": surface, "camera": cam, "colonies": colonies, "tubes": tubes, "wash": wash,
+              "pin": pin}
     hidden["reference"] = {"moves": reference_protocol(hidden, variant)}
-    public = {"colonies": names}
+    public = {"colonies": names, "pin_length_mm": pin}
     if variant.get("heights_given"):
         public["heights_mm"] = {"agar_surface": round(surface, 1),
                                 **{f"{n}_rim": round(t["rim"], 1) for n, t in tubes.items()},
@@ -78,7 +80,7 @@ def instances(seed, variant):
         public["boxes_mm"] = {**{n: box(*t["xy"], r_out, r_out, t["bottom"], t["rim"]) for n, t in tubes.items()},
                               "dish": box(*dish, r_dish, r_dish, 0.0, surface),
                               "wash_box": box(*wash["xy"], hx, hy, 0.0, box_rim)}
-        public["targets_z_mm"] = {"travel": round(max(t["rim"] for t in tubes.values()) + 20.0, 1),
+        public["tip_targets_mm"] = {"travel": round(max(t["rim"] for t in tubes.values()) + 20.0, 1),
                                   "pick": round(surface - float(np.mean(variant["pick_depth_mm"])), 1),
                                   **{f"{n}_dip": round(t["liquid"] - 10.0, 1) for n, t in tubes.items()},
                                   "wash_dip": round((wash["liquid"] + variant["wash_floor_mm"]) / 2, 1)}
@@ -105,7 +107,9 @@ def reference_protocol(hidden, v):
             points += [(x, y, travel), (x, y, z), (x, y, travel)]
     count = v["moves_count"]
     points += [points[-1]] * (count - len(points))
-    return [{"step": k + 1, "x": float(x), "y": float(y), "z": float(z)} for k, (x, y, z) in enumerate(points)]
+    # Moves are printer (nozzle) heights: the pin tip hangs `pin` mm below the nozzle.
+    return [{"step": k + 1, "x": float(x), "y": float(y), "z": float(z + hidden["pin"])}
+            for k, (x, y, z) in enumerate(points)]
 
 
 # --- The deck as solids and liquids -------------------------------------------------------------------------------
@@ -151,7 +155,8 @@ def oracle(request, hidden, context):
     v, cam = context.variant, hidden["camera"]
     rng = context.rng()
     noise = v["pixel_noise"]
-    x, y, z = request["x"], request["y"], request["z"]
+    pin = hidden["pin"]
+    x, y, z = request["x"], request["y"], request["z"] - pin       # z is now the pin tip's height
 
     def px(px_x, px_y, px_z):
         u, w = project(cam, px_x, px_y, px_z)
@@ -175,8 +180,9 @@ def oracle(request, hidden, context):
     def height(h):
         return round(float(h + rng.normal(0, v["height_noise_mm"])), 2)
 
-    return {"pin_stopped_at": height(z_tip) if touched else None,
-            "liquid_at": height(level) if wet else None,
+    # Heights are reported as printer Z (the nozzle height), as the printer itself reports them.
+    return {"pin_stopped_at": height(z_tip + pin) if touched else None,
+            "liquid_at": height(level + pin) if wet else None,
             "pin_tip_px": tip if in_view else None,
             "markers_px": markers, "colonies_px": colonies}
 
@@ -188,10 +194,11 @@ def run_protocol(hidden, v, moves):
 
     Returns the events in order (a colony picked, a tube dipped into, a wash) and, if the pin crashed, why.
     """
-    pos = np.array(v["start"], float)
+    tip = np.array([0.0, 0.0, hidden["pin"]])                    # moves give the nozzle; follow the pin tip
+    pos = np.array(v["start"], float) - tip
     events, in_liquid, entry, picked_here = [], None, None, set()
     for k, m in enumerate(sorted(moves, key=lambda m: m.get("step", 0))):
-        target = np.array([m["x"], m["y"], m["z"]], float)
+        target = np.array([m["x"], m["y"], m["z"]], float) - tip
         n = max(1, int(np.ceil(np.linalg.norm(target - pos) / STEP_MM)))
         for i in range(1, n + 1):
             x, y, z = pos + (target - pos) * i / n

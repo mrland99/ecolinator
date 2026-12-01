@@ -33,7 +33,7 @@
           "type": "number",
           "minimum": 0,
           "maximum": 200,
-          "description": "The height above the bed to lower the pin to, in mm; it stops earlier if it meets something solid."
+          "description": "The printer Z (nozzle height) to lower to, in mm; the pin tip hangs the pin length below it and stops earlier if it meets something solid."
         }
       },
       "required": [
@@ -51,14 +51,14 @@
             "number",
             "null"
           ],
-          "description": "The height in mm at which the pin met a surface, or null if it reached the requested height without touching anything."
+          "description": "The printer Z (nozzle height) in mm at which the pin tip met a surface, or null if it reached the requested height without touching anything."
         },
         "liquid_at": {
           "type": [
             "number",
             "null"
           ],
-          "description": "The height in mm of the liquid surface the pin tip ended up in, or null if the tip is not in liquid."
+          "description": "The printer Z (nozzle height) in mm at which the pin tip reaches the surface of the liquid it is in, or null if the tip is not in liquid."
         },
         "pin_tip_px": {
           "type": [
@@ -147,7 +147,7 @@
           ],
           "additionalProperties": false
         },
-        "description": "The protocol: {{final_submission.fields.moves.count}} pin positions {step, x, y, z} in mm, visited in order of step, each reached in a straight line from the one before, starting from the start position. Repeat the last position to fill unused steps.",
+        "description": "The protocol: {{final_submission.fields.moves.count}} printer positions {step, x, y, z} in mm, z being the nozzle height, visited in order of step, each reached in a straight line from the one before, starting from the start position. Repeat the last position to fill unused steps.",
         "used_for": "Replayed on the hidden deck in order of step; the evaluation follows the pin and records what it touches."
       }
     }

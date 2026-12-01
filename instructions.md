@@ -15,6 +15,9 @@ about 13 mm across; the nominal positions may be off by several mm. A fixed came
 plate. You are not told the camera's height, position or turn, the height of the agar surface, the heights of the
 tubes, rack and box, or the liquid levels.
 
+The pin is attached below the nozzle: its tip hangs `pin_length_mm` below the nozzle. Every Z you send and every Z
+the robot reports is printer Z, the height of the nozzle; the pin tip is lower by the pin length.
+
 One experiment sends the pin to a point (x, y) and lowers it toward height z. The pin stops early if it meets
 something solid. Then the camera takes one photo. The report gives the height at which the pin stopped (or null if
 it reached z in the air), the level of the liquid the tip is in (or null), and the photo positions in pixels of the

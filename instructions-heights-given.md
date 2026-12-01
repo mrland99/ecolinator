@@ -14,9 +14,12 @@ of the two tube openings and of the middle of the ethanol box. The tubes are 15 
 about 13 mm across; the nominal positions may be off by several mm. A fixed camera looks straight down at the
 plate. You are also told the heights in mm of the agar surface, of each tube rim, of the ethanol box rim and of each
 liquid surface (the list `heights_mm`). You are also told the bounding box of each tube, of the dish and of the
-ethanol box, as the lowest and highest X, Y and Z it covers in mm (the list `boxes_mm`), and suggested heights to
-travel at, to pick at and to dip to in each tube and in the ethanol (the list `targets_z_mm`). You are not told the
+ethanol box, as the lowest and highest X, Y and height above the bed it covers in mm (the list `boxes_mm`), and suggested heights to
+travel at, to pick at and to dip to in each tube and in the ethanol (the list `tip_targets_mm`, heights of the pin tip above the bed). You are not told the
 camera's height, position or turn, or where any colony is in mm.
+
+The pin is attached below the nozzle: its tip hangs `pin_length_mm` below the nozzle. Every Z you send and every Z
+the robot reports is printer Z, the height of the nozzle; the pin tip is lower by the pin length.
 
 One experiment sends the pin to a point (x, y) and lowers it toward height z. The pin stops early if it meets
 something solid. Then the camera takes one photo. The report gives the height at which the pin stopped (or null if

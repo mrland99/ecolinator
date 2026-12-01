@@ -14,15 +14,16 @@ Hints given to the agent: none (default)
 The system: a simulation of our colony picker, a Prusa i3 MK3S retrofitted with a floating steel pin. Four
 square markers are taped flat on the steel bed at known robot coordinates, with an agar dish of a dozen colonies
 raised between them. A fixed camera looks straight down at the dish. At the back, a rack holds two tall culture
-tubes with liquid inside, and beside it sits an open box of ethanol. The pin can be sent to any point and
-lowered; it stops when it meets something solid, and sensors report the height where it stopped and the level of
+tubes with liquid inside, and beside it sits an open box of ethanol. The pin hangs below the nozzle by a pin length
+that differs from setup to setup, and all printer heights are nozzle heights. The pin can be sent to any point
+and lowered; it stops when it meets something solid, and sensors report the height where it stopped and the level of
 any liquid its tip is in. Measurements carry a little noise. (drafted by the assistant, confirmed)
 Oracle (where the feedback comes from): rules we wrote (dry)
 The hidden system is: invented, modelled on a real field
 The agent is told it is: the real thing, with real names
 Hidden information
 - The agent knows from the start (full): the robot's coordinate ranges, the start position of the pin, the robot
-  coordinates of the four markers, the names of the colonies, and the nominal positions of the two tubes and the
+  coordinates of the four markers, the pin length, the names of the colonies, and the nominal positions of the two tubes and the
   ethanol box, which may be off by several mm.
 - The agent knows from the start (heights_given): the same, plus the heights of the agar surface, of each tube
   rim, of the ethanol box rim and of each liquid surface, the bounding box (lowest and highest X, Y and Z) of
