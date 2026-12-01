@@ -3,7 +3,7 @@ import numpy as np
 from broadbox import not_comparable
 
 # A simulated colony picker: a 3D printer with a floating pin, a fixed camera looking straight down at an agar dish
-# on a bed with a printed millimetre grid, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
+# on a smooth PEI print sheet with its printed grid lines, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
 # level that `instances` and `oracle` draw from is a hidden setting in private/variants.json, read through
 # `variant` and `context.variant`.
 
@@ -15,7 +15,7 @@ def project(cam, x, y, z):
     """Pixel position of the robot point (x, y, z) in mm, for a pinhole camera looking straight down.
 
     A point closer to the camera looks farther from the image centre: the parallax that makes the raised agar
-    surface look bigger and shifted compared with the flat grid printed on the bed.
+    surface look bigger and shifted compared with the flat grid printed on the print sheet.
     """
     dx, dy = x - cam["cx"], y - cam["cy"]
     c, s = np.cos(cam["turn"]), np.sin(cam["turn"])
@@ -179,14 +179,12 @@ def oracle(request, hidden, context):
 
     tip = px(x, y, z_tip)
     in_view = 0 <= tip[0] <= IMAGE_W and 0 <= tip[1] <= IMAGE_H
-    # Grid intersections printed on the bed (height 0) that the camera sees: inside the grid's area, not hidden
+    # Crossings of the grid lines printed on the print sheet (height 0) that the camera sees: not hidden
     # under the dish, and inside the photo.
-    (gx0, gx1), (gy0, gy1) = v["grid_area_mm"]
-    step = v["grid_spacing_mm"]
     hide = v["dish_radius_mm"] + v["dish_wall_mm"] + 1.0
     grid = []
-    for gx in np.arange(gx0, gx1 + 1e-9, step):
-        for gy in np.arange(gy0, gy1 + 1e-9, step):
+    for gx in v["grid_x_mm"]:
+        for gy in v["grid_y_mm"]:
             if np.hypot(gx - hidden["dish"][0], gy - hidden["dish"][1]) <= hide:
                 continue
             u, w = px(gx, gy, 0.0)

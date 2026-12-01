@@ -12,7 +12,7 @@ Hints given to the agent: none (default)
 
 ## 2. What system will it investigate, and what stays hidden?
 The system: a simulation of our colony picker, a Prusa i3 MK3S retrofitted with a floating steel pin. The
-bed has a millimetre grid printed flat on it at known robot coordinates, with an agar dish of a dozen colonies
+bed carries a smooth PEI print sheet whose printed grid lines sit flat at known robot coordinates, with an agar dish of a dozen colonies
 raised between them. A fixed camera looks straight down at the dish. At the back, a rack holds two tall culture
 tubes with liquid inside, and beside it sits an open box of ethanol. The pin hangs below the nozzle by a pin length
 that differs from setup to setup, and all printer heights are nozzle heights. The pin can be sent to any point
@@ -22,14 +22,14 @@ Oracle (where the feedback comes from): rules we wrote (dry)
 The hidden system is: invented, modelled on a real field
 The agent is told it is: the real thing, with real names
 Hidden information
-- The agent knows from the start (full): the robot's coordinate ranges, the start position of the nozzle, the printed
-  grid's spacing and area, where the dish is meant to sit, the pin length, the names of the colonies, that the tubes are 15 mL tubes with an
+- The agent knows from the start (full): the robot's coordinate ranges, the start position of the nozzle, the
+  positions of the print sheet's grid lines, where the dish is meant to sit, the pin length, the names of the colonies, that the tubes are 15 mL tubes with an
   opening about 13 mm across, and the nominal positions of the two tubes and the ethanol box, which may be off by
   several mm.
 - The agent knows from the start (heights_given): the same, plus the heights of the agar surface, of each tube
   rim, of the ethanol box rim and of each liquid surface, the bounding box (lowest and highest X, Y and Z) of
   each tube, of the dish and of the ethanol box, and suggested heights to travel at, to pick at and to dip to.
-- It learns only by experiment: where the visible grid intersections, the colonies and the pin tip appear in the photo, the height
+- It learns only by experiment: where the visible grid-line crossings, the colonies and the pin tip appear in the photo, the height
   at which the lowered pin stopped, and the liquid level its tip is in.
 - It is never shown (full): the camera's height, position and turn, the height of the agar, the true positions and
   heights of the dish, tubes, rack and box, the liquid levels, or the colonies' robot coordinates and sizes.
@@ -44,10 +44,10 @@ within a millimetre or two.
 One experiment: the agent sends the pin to a point (X and Y in mm on the bed) and lowers it toward a height Z in
 mm. The pin stops early if it meets something solid. Then the camera takes one photo. Back come the height at
 which the pin stopped (or none if it reached Z in the air), the level of the liquid the tip is in (or none), and
-the photo positions in pixels of the grid intersections it can see (each with its bed position), of every colony (with its apparent diameter) and of the pin
+the photo positions in pixels of the grid-line crossings it can see (each with its bed position), of every colony (with its apparent diameter) and of the pin
 tip. Test touches are gentle and never count as crashes or picks. A point outside the robot's range is refused at
 no charge. (drafted by the assistant, confirmed)
-Example (invented numbers; only the form matters): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; grid point (60, 20) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
+Example (invented numbers; only the form matters): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; grid crossing (50, 0) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
 Results before the final answer: yes, after each experiment (default)
 Budget: 14
 
@@ -70,7 +70,7 @@ solid (the dish wall or floor, a tube, the rack, the ethanol box or the bed), we
 was dragged sideways through it; lower is better. (5) tubes pure:
 one if each tube received at most one colony and the two share none; higher is better. (drafted by the assistant,
 confirmed)
-Shortcuts: mapping the photo with the flat bed grid alone, and dipping at the nominal tube and box positions
+Shortcuts: mapping the photo with the print sheet's flat grid alone, and dipping at the nominal tube and box positions
 without probing them, should score clearly worse: the raised agar looks bigger and shifted in the photo, which
 moves picks off their colonies, and a tube a few mm off its nominal spot puts the pin on its rim. (drafted by the
 assistant, confirmed)
