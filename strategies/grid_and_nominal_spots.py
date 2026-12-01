@@ -9,6 +9,11 @@ def visit(x, y, z):
     return [{"x": x, "y": y, "z": TRAVEL_Z}, {"x": x, "y": y, "z": z}, {"x": x, "y": y, "z": TRAVEL_Z}]
 
 
+def centre(b):
+    """Middle of a bounding box from `boxes_mm`, in mm."""
+    return (b["x_min"] + b["x_max"]) / 2, (b["y_min"] + b["y_max"]) / 2
+
+
 @strategy(role="shortcut", knows="nothing beyond the task description")
 def play(box, rng):
     start = box.describe()
@@ -27,7 +32,8 @@ def play(box, rng):
         moves += [moves[-1]] * (200 - len(moves))
         box.write_notebook("Ignored the images and guessed a typical layout and typical heights.")
         return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}
-    cx, cy = s["dish_nominal_mm"]
+    boxes = start["public"]["boxes_mm"]
+    cx, cy = centre(boxes["dish"])
     # One touch at the centre for the agar height; map the photo with the flat bed grid alone; use the nominal
     # tube and wash positions without probing them, dipping the pin tip to typical depths (50 mm up in a tube,
     # 15 mm up in the box).
@@ -38,13 +44,13 @@ def play(box, rng):
     A, *_ = np.linalg.lstsq(P, np.array([[g["x_mm"], g["y_mm"]] for g in grid], float), rcond=None)
     where = {n: np.array([r["colonies_px"][n]["u"], r["colonies_px"][n]["v"], 1.0]) @ A for n in colonies}
     first, second = colonies[0], colonies[1]
-    tubes = sorted(s["tubes_nominal_mm"])
+    tubes = ["T1", "T2"]
     moves = []
     for colony, tube in [(first, tubes[0]), (second, tubes[1])]:
         moves += visit(float(where[colony][0]), float(where[colony][1]), surface - 1.0)
-        moves += visit(float(s["tubes_nominal_mm"][tube][0]), float(s["tubes_nominal_mm"][tube][1]), pin + 50.0)
-        moves += visit(float(s["wash_box_nominal_mm"][0]), float(s["wash_box_nominal_mm"][1]), pin + 15.0)
-    box.write_notebook("Mapped the photo with the bed grid and used the nominal positions of the tubes and the box.")
+        moves += visit(*map(float, centre(boxes[tube])), pin + 50.0)
+        moves += visit(*map(float, centre(boxes["wash_box"])), pin + 15.0)
+    box.write_notebook("Mapped the photo with the bed grid and dipped at the middle of the tube and box outlines.")
     sx, sy, sz = s["start_mm"]
     moves.append({"x": float(sx), "y": float(sy), "z": float(sz)})   # end where the nozzle started
     moves += [moves[-1]] * (200 - len(moves))           # fill the unused steps by staying put

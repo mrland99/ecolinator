@@ -102,6 +102,11 @@ def play_images(box, start, s):
     return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}
 
 
+def centre(b):
+    """Middle of a bounding box from `boxes_mm`, in mm."""
+    return (b["x_min"] + b["x_max"]) / 2, (b["y_min"] + b["y_max"]) / 2
+
+
 @strategy(role="reference", knows="nothing beyond the task description")
 def play(box, rng):
     start = box.describe()
@@ -109,7 +114,8 @@ def play(box, rng):
     if s.get("image_only"):
         return play_images(box, start, s)
     colonies = start["public"]["colonies"]
-    cx, cy = s["dish_nominal_mm"]
+    boxes = start["public"]["boxes_mm"]
+    cx, cy = centre(boxes["dish"])
 
     def probe(x, y, z=0.0):
         return box.run_experiment({"x": float(x), "y": float(y), "z": float(z)})["report"]
@@ -130,17 +136,17 @@ def play(box, rng):
     ranked = sorted(colonies, key=lambda n: -(photo["colonies_px"][n]["diameter"] * room(n)))
     first, second = ranked[0], ranked[1]
 
-    # 2. Tubes: lower the pin at the nominal spot and around it until it falls inside (lands far below the rim
+    # 2. Tubes: lower the pin at the middle of the tube's box (and around it if needed) until it falls inside (lands far below the rim
     #    and passes through liquid).
     dips = {}
-    for tube, (tx, ty) in sorted(s["tubes_nominal_mm"].items()):
+    for tube, (tx, ty) in sorted((n, centre(boxes[n])) for n in ("T1", "T2")):
         for dx, dy in TUBE_SEARCH:
             r = probe(tx + dx, ty + dy)
             if r["liquid_at"] is not None:
                 dips[tube] = (tx + dx, ty + dy, r["liquid_at"] - 3.0)
                 break
     # 3. Wash box: one dip gives the ethanol level.
-    wx, wy = s["wash_box_nominal_mm"]
+    wx, wy = centre(boxes["wash_box"])
     w = probe(wx, wy)
     wash = (wx, wy, (w["liquid_at"] if w["liquid_at"] is not None else 20.0) - 3.0)
 

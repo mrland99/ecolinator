@@ -283,24 +283,6 @@
           155,
           205
         ],
-        "dish_nominal_mm": [
-          125,
-          85
-        ],
-        "tubes_nominal_mm": {
-          "T1": [
-            95,
-            185
-          ],
-          "T2": [
-            125,
-            185
-          ]
-        },
-        "wash_box_nominal_mm": [
-          195,
-          185
-        ],
         "colonies": [
           "C01",
           "C02",

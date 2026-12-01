@@ -9,11 +9,9 @@ into the second tube (T2), wash the pin again, and return the nozzle to its star
 agar to the dish floor or dragged sideways through the agar, and must not carry one colony into the other tube.
 
 What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `grid_x_mm`,
-`grid_y_mm`, `dish_nominal_mm`,
-`tubes_nominal_mm`, `wash_box_nominal_mm`): the nozzle's start position, the grid lines printed
-flat on the smooth PEI print sheet (lines at X = `grid_x_mm` and Y = `grid_y_mm`), where the plate is meant to sit, the names of the colonies, and the nominal positions
-of the two tube openings and of the middle of the ethanol box. The tubes are 15 mL conical tubes with an opening
-about 13 mm across; the nominal positions may be off by several mm. A fixed camera looks straight down at the
+`grid_y_mm`): the nozzle's start position, the grid lines printed flat on the smooth PEI print sheet (lines at
+X = `grid_x_mm` and Y = `grid_y_mm`), and the names of the colonies. The tubes are 15 mL conical tubes with an
+opening about 13 mm across. A fixed camera looks straight down at the
 plate. You are also told the heights in mm of the agar surface, of each tube rim, of the ethanol box rim and of each
 liquid surface (the list `heights_mm`). You are also told the bounding box of each tube, of the dish and of the
 ethanol box, as the lowest and highest X, Y and height above the bed it covers in mm (the list `boxes_mm`), and suggested heights to

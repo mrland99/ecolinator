@@ -24,8 +24,7 @@ The agent is told it is: the real thing, with real names
 Hidden information
 - The agent knows from the start (image_only): the robot's coordinate ranges, the start position of the nozzle,
   the positions of the print sheet's grid lines and the pin length; nothing about where anything on the deck is.
-- The agent knows from the start (heights_given): the same, plus where the dish is meant to sit and the nominal
-  positions of the two tubes and the ethanol box, which may be off by several mm, the names of the colonies, that the tubes are
+- The agent knows from the start (heights_given): the same, plus the names of the colonies, that the tubes are
   15 mL tubes with an opening about 13 mm across, the heights of the agar surface, of each tube
   rim, of the ethanol box rim and of each liquid surface, the bounding box (lowest and highest X, Y and Z) of
   each tube, of the dish and of the ethanol box, and suggested heights to travel at, to pick at and to dip to.
@@ -79,14 +78,14 @@ solid (the dish wall or floor, a tube, the rack, the ethanol box or the bed), we
 was dragged sideways through it; lower is better. (5) tubes pure:
 one if each tube received at most one colony and the two share none; higher is better. (drafted by the assistant,
 confirmed)
-Shortcuts: mapping the photo with the print sheet's flat grid alone, and dipping at the nominal tube and box positions
-without probing them, should score clearly worse: the raised agar looks bigger and shifted in the photo, which
-moves picks off their colonies, and a tube a few mm off its nominal spot puts the pin on its rim. (drafted by the
-assistant, confirmed)
+Shortcuts: mapping the photo with the print sheet's flat grid alone (heights_given), or ignoring the pictures and
+guessing a typical layout (image_only), should score clearly worse: the raised agar looks bigger and shifted in the
+photo, which moves picks off their colonies, and a guessed layout misses the colonies and the tube openings.
+(drafted by the assistant, confirmed)
 
 ## 6. How do we know the sandbox works?
-Why the experiments are informative: lowering the pin onto the agar measures its height, and a photo with the pin
-resting on the agar shows where a known robot position appears at that height; three such touches give the
-mapping from photo to robot coordinates on the agar's plane. Lowering the pin near a tube's nominal position tells
-whether it fell inside (deep, through liquid), hit the rim, or landed on the rack, which locates the opening and
-its liquid level; one dip in the box gives the ethanol level. (drafted by the assistant, confirmed)
+Why the experiments are informative: in heights_given, lowering the pin onto the agar and photographing it there
+shows where known robot positions appear at the agar's height, which gives the mapping from photo to robot
+coordinates on that plane. In image_only, the pin of known length in the front picture gives the scale and its tip
+gives the offset, so every colony, tube, box and height can be read off the two pictures. (drafted by the
+assistant, confirmed)
