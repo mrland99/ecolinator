@@ -4,9 +4,9 @@ Authors: Max, Meril, Talha
 ## 1. What should the agent discover?
 Question: A colony-picking robot (a 3D printer with a floating pin attached below its nozzle) must pick a colony
 from an agar plate into one culture tube, wash the pin in ethanol, pick a different colony into a second tube,
-wash again, and return to where it started. The camera's view, the height of the agar, the exact positions of the tube openings and the
-liquid levels are not given. The agent must work them out by lowering the pin and taking photos, then hand in
-the robot's moves that carry out the protocol without crashing or mixing colonies. (drafted by the assistant,
+wash again, and return to where it started. What is not given (heights_given: where the colonies are in mm; image_only: every
+position and height on the deck) the agent must work out from experiments, then hand in the robot's moves that
+carry out the protocol without crashing or mixing colonies. (drafted by the assistant,
 confirmed)
 Hints given to the agent: none (default)
 
@@ -17,7 +17,9 @@ raised between them. A fixed camera looks straight down at the dish. At the back
 tubes with liquid inside, and beside it sits an open box of ethanol. The pin hangs below the nozzle by a pin length
 that differs from setup to setup, and all printer heights are nozzle heights. The pin can be sent to any point
 and lowered; it stops when it meets something solid, and sensors report the height where it stopped and the level of
-any liquid its tip is in. Measurements carry a little noise. (drafted by the assistant, confirmed)
+any liquid its tip is in. Measurements carry a little noise. The simulation is simplified: the pictures are flat-coloured and square-on, only
+the pin tip is checked for collisions, and a pick is the tip entering a colony 0.2 to 2 mm deep. (drafted by the
+assistant, confirmed)
 Oracle (where the feedback comes from): rules we wrote (dry)
 The hidden system is: invented, modelled on a real field
 The agent is told it is: the real thing, with real names
@@ -35,8 +37,8 @@ Hidden information
   and the liquid level its tip is in.
 - It learns only by experiment (heights_given): where the visible grid-line crossings, the colonies and the pin tip appear in the photo, the height
   at which the lowered pin stopped, and the liquid level its tip is in.
-- It is never shown (image_only): the picture's scale and offset, the true positions and heights of the dish,
-  tubes, rack and box, the liquid levels, or the colonies' robot coordinates.
+- It is never shown (image_only): the pictures' scale and offset, or any position or height in mm except
+  through its own experiments and pictures.
 - It is never shown (heights_given): the camera's height, position and turn, or the colonies' robot coordinates
   and sizes.
 - Where else this exists: nowhere. Each hidden setup is drawn from a seed.
@@ -60,7 +62,7 @@ Results before the final answer: yes, after each experiment (default)
 Budget: 20
 
 ## 4. What should it submit?
-Final submission: the protocol, a list of 200 numbered pin positions (X 0 to 250, Y 0 to 210, Z 0 to 200 mm)
+Final submission: the protocol, a list of 200 numbered nozzle positions (X 0 to 250, Y 0 to 210, Z 0 to 200 mm)
 visited in order in straight lines from the start position, with the last position repeated to fill unused steps;
 replayed on the hidden deck and compared with what the protocol should achieve. (drafted by the assistant,
 confirmed)

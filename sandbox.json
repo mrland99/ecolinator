@@ -256,7 +256,7 @@
         0,
         1
       ],
-      "meaning": "One if each tube received exactly the colony meant for it and nothing else, otherwise zero."
+      "meaning": "One if each tube received exactly one colony and the two colonies differ, otherwise zero."
     }
   ],
   "variants": [

@@ -380,7 +380,7 @@ def milestones(events, tube_names):
             done = 5
         elif done == 5 and kind == "wash":
             done = 6
-    pure = all(len(s) <= 1 for s in tubes.values()) and not (tubes[first] & tubes[second])
+    pure = len(tubes[first]) == 1 and len(tubes[second]) == 1 and not (tubes[first] & tubes[second])
     return done, pure
 
 
