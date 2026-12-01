@@ -25,3 +25,5 @@ Your final answer is the protocol: a list of pin positions with a step number, v
 reached in a straight line from the one before, starting from the start position. It is replayed on the real deck.
 A colony is picked when the pin tip enters it 0.2 to 2 mm below the agar surface. Dipping the tip into a tube's
 liquid passes whatever the pin carries into that tube; dipping it into the ethanol cleans the pin.
+Your protocol is scored mainly by how few moves it needs: only moves that change the pin's position count, and a
+protocol that does not finish all six steps without a crash counts as the full {{final_submission.fields.moves.count}} moves.

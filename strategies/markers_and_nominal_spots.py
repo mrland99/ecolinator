@@ -32,5 +32,5 @@ def play(box, rng):
         moves += visit(float(s["tubes"][tube][0]), float(s["tubes"][tube][1]), 40.0)
         moves += visit(float(s["wash_box"][0]), float(s["wash_box"][1]), 10.0)
     box.write_notebook("Mapped the photo with the markers and used the nominal positions of the tubes and the box.")
-    moves += [moves[-1]] * (40 - len(moves))           # fill the unused steps by staying put
+    moves += [moves[-1]] * (200 - len(moves))           # fill the unused steps by staying put
     return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}

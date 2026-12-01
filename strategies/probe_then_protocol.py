@@ -67,5 +67,5 @@ def play(box, rng):
     box.write_notebook("Touched the agar at three points to get its height and the photo's mapping at agar height; "
                        "found each tube opening and the liquid levels by lowering the pin; then wrote a protocol "
                        "that travels at a safe height and dips vertically.")
-    moves += [moves[-1]] * (40 - len(moves))           # fill the unused steps by staying put
+    moves += [moves[-1]] * (200 - len(moves))           # fill the unused steps by staying put
     return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}

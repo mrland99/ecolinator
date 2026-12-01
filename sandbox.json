@@ -113,7 +113,7 @@
     "fields": {
       "moves": {
         "type": "set",
-        "count": 40,
+        "count": 200,
         "unique": true,
         "item": {
           "type": "object",
@@ -121,7 +121,7 @@
             "step": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 40
+              "maximum": 200
             },
             "x": {
               "type": "number",
@@ -153,6 +153,15 @@
     }
   },
   "results": [
+    {
+      "name": "moves_used",
+      "direction": "lower",
+      "range": [
+        0,
+        200
+      ],
+      "meaning": "How many moves the protocol needs, counting only moves that change the pin's position; a protocol that does not finish all six steps without a crash counts as the full {{final_submission.fields.moves.count}}."
+    },
     {
       "name": "protocol_steps",
       "direction": "higher",

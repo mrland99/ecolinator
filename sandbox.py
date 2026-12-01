@@ -257,4 +257,13 @@ def evaluate(hidden, submission, context):
     v = context.variant
     events, crash = run_protocol(hidden, v, submission["moves"])
     done, pure = milestones(events, sorted(hidden["tubes"]))
-    return {"protocol_steps": done / 6, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}
+    # Moves that change the pin's position; repeated positions (used to fill unused steps) are free.
+    pos, used = np.array(v["start"], float), 0
+    for m in sorted(submission["moves"], key=lambda m: m.get("step", 0)):
+        target = np.array([m["x"], m["y"], m["z"]], float)
+        if np.linalg.norm(target - pos) > 1e-6:
+            used += 1
+        pos = target
+    finished = done == 6 and not crash
+    return {"moves_used": float(used if finished else len(submission["moves"])),
+            "protocol_steps": done / 6, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}
