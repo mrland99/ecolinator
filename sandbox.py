@@ -403,6 +403,7 @@ def evaluate(hidden, submission, context):
     finished = done == 7
     return {"moves_used": float(used if finished else len(submission["moves"])),
             "distance_mm": distance if finished else not_comparable("the protocol did not finish without a crash"),
+            # A protocol that fails counts as one more experiment than the budget allows.
             "experiments_used": float(len(getattr(context, "log", None) or [])) if finished
-            else not_comparable("the protocol did not finish without a crash"),
+            else float(v["experiment_budget"] + 1),
             "protocol_steps": done / 7, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}
