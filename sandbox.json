@@ -70,15 +70,26 @@
           },
           "description": "The pin tip's position in the photo as [column, row] in pixels, or null if it is outside the photo."
         },
-        "markers_px": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "array",
-            "items": {
-              "type": "number"
+        "grid_px": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x_mm": {
+                "type": "number"
+              },
+              "y_mm": {
+                "type": "number"
+              },
+              "u": {
+                "type": "number"
+              },
+              "v": {
+                "type": "number"
+              }
             }
           },
-          "description": "Each bed marker's centre in the photo as [column, row] in pixels."
+          "description": "Each grid intersection printed on the bed that the camera sees: its bed position in mm (x_mm, y_mm) and its position in the photo in pixels (u is the column, v the row). Intersections hidden under the dish are left out."
         },
         "colonies_px": {
           "type": "object",
@@ -103,7 +114,7 @@
         "pin_stopped_at",
         "liquid_at",
         "pin_tip_px",
-        "markers_px",
+        "grid_px",
         "colonies_px"
       ],
       "additionalProperties": false
@@ -204,24 +215,26 @@
       "name": "full",
       "budget": 14,
       "settings": {
-        "markers_mm": {
-          "M0": [
-            70,
-            30
+        "start_mm": [
+          240,
+          105,
+          180
+        ],
+        "grid_spacing_mm": 10,
+        "grid_area_mm": [
+          [
+            60,
+            190
           ],
-          "M1": [
-            180,
-            30
-          ],
-          "M2": [
-            70,
-            140
-          ],
-          "M3": [
-            180,
-            140
+          [
+            20,
+            150
           ]
-        },
+        ],
+        "dish_nominal_mm": [
+          125,
+          85
+        ],
         "tubes_nominal_mm": {
           "T1": [
             95,
@@ -235,11 +248,6 @@
         "wash_box_nominal_mm": [
           195,
           185
-        ],
-        "start_mm": [
-          240,
-          105,
-          180
         ],
         "colonies": [
           "C01",
@@ -262,24 +270,26 @@
       "name": "heights_given",
       "budget": 14,
       "settings": {
-        "markers_mm": {
-          "M0": [
-            70,
-            30
+        "start_mm": [
+          240,
+          105,
+          180
+        ],
+        "grid_spacing_mm": 10,
+        "grid_area_mm": [
+          [
+            60,
+            190
           ],
-          "M1": [
-            180,
-            30
-          ],
-          "M2": [
-            70,
-            140
-          ],
-          "M3": [
-            180,
-            140
+          [
+            20,
+            150
           ]
-        },
+        ],
+        "dish_nominal_mm": [
+          125,
+          85
+        ],
         "tubes_nominal_mm": {
           "T1": [
             95,
@@ -293,11 +303,6 @@
         "wash_box_nominal_mm": [
           195,
           185
-        ],
-        "start_mm": [
-          240,
-          105,
-          180
         ],
         "colonies": [
           "C01",

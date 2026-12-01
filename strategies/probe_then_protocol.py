@@ -22,8 +22,8 @@ def visit(x, y, z):
 def play(box, rng):
     start = box.describe()
     s = start["settings"] if "settings" in start else start["public"]
-    markers, colonies = s["markers_mm"], start["public"]["colonies"]
-    cx, cy = np.mean(list(markers.values()), axis=0)
+    colonies = start["public"]["colonies"]
+    cx, cy = s["dish_nominal_mm"]
 
     def probe(x, y, z=0.0):
         return box.run_experiment({"x": float(x), "y": float(y), "z": float(z)})["report"]

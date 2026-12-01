@@ -3,7 +3,7 @@ import numpy as np
 from broadbox import not_comparable
 
 # A simulated colony picker: a 3D printer with a floating pin, a fixed camera looking straight down at an agar dish
-# between four flat bed markers, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
+# on a bed with a printed millimetre grid, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
 # level that `instances` and `oracle` draw from is a hidden setting in private/variants.json, read through
 # `variant` and `context.variant`.
 
@@ -15,7 +15,7 @@ def project(cam, x, y, z):
     """Pixel position of the robot point (x, y, z) in mm, for a pinhole camera looking straight down.
 
     A point closer to the camera looks farther from the image centre: the parallax that makes the raised agar
-    surface look bigger and shifted compared with the flat markers.
+    surface look bigger and shifted compared with the flat grid printed on the bed.
     """
     dx, dy = x - cam["cx"], y - cam["cy"]
     c, s = np.cos(cam["turn"]), np.sin(cam["turn"])
@@ -30,7 +30,7 @@ def instances(seed, variant):
     def jitter(p, size):
         return (np.asarray(p, float) + rng.uniform(-1, 1, 2) * size).tolist()
 
-    nominal = np.mean(list(variant["markers_mm"].values()), axis=0)      # the dish sits between the markers
+    nominal = np.array(variant["dish_nominal_mm"], float)
     dish = jitter(nominal, variant["dish_offset_mm"])
     surface = float(rng.uniform(*variant["surface_mm"]))
     dish_rim = surface + float(rng.uniform(*variant["dish_rim_above_agar_mm"]))
@@ -179,7 +179,19 @@ def oracle(request, hidden, context):
 
     tip = px(x, y, z_tip)
     in_view = 0 <= tip[0] <= IMAGE_W and 0 <= tip[1] <= IMAGE_H
-    markers = {m: px(p[0], p[1], 0.0) for m, p in v["markers_mm"].items()}
+    # Grid intersections printed on the bed (height 0) that the camera sees: inside the grid's area, not hidden
+    # under the dish, and inside the photo.
+    (gx0, gx1), (gy0, gy1) = v["grid_area_mm"]
+    step = v["grid_spacing_mm"]
+    hide = v["dish_radius_mm"] + v["dish_wall_mm"] + 1.0
+    grid = []
+    for gx in np.arange(gx0, gx1 + 1e-9, step):
+        for gy in np.arange(gy0, gy1 + 1e-9, step):
+            if np.hypot(gx - hidden["dish"][0], gy - hidden["dish"][1]) <= hide:
+                continue
+            u, w = px(gx, gy, 0.0)
+            if 0 <= u <= IMAGE_W and 0 <= w <= IMAGE_H:
+                grid.append({"x_mm": float(gx), "y_mm": float(gy), "u": u, "v": w})
     colonies = {}
     scale = cam["focal"] / (cam["height"] - hidden["surface"])
     for name, c in hidden["colonies"].items():
@@ -193,7 +205,7 @@ def oracle(request, hidden, context):
     return {"pin_stopped_at": height(z_tip + pin) if touched else None,
             "liquid_at": height(level + pin) if wet else None,
             "pin_tip_px": tip if in_view else None,
-            "markers_px": markers, "colonies_px": colonies}
+            "grid_px": grid, "colonies_px": colonies}
 
 
 # --- Scoring a protocol -------------------------------------------------------------------------------------------
