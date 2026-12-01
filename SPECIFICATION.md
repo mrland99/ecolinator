@@ -45,19 +45,17 @@ where the dish sits, and a typical agar and tube height, but not where any singl
 within a millimetre or two.
 
 ## 3. What experiments can it run?
-One experiment (image_only): the agent sends the pin to a point (X and Y in mm on the bed) and lowers it toward
-a height Z in mm. The pin stops early if it meets something solid. Back come the height at which the pin stopped
-(or none), the level of the liquid the tip is in (or none), and two square-on pictures, from above and from the
-front, with the pin in frame. A point outside the robot's range is refused at no charge. (drafted by the assistant,
-confirmed)
-One experiment (heights_given): the agent sends the pin to a point (X and Y in mm on the bed) and lowers it toward a height Z in
-mm. The pin stops early if it meets something solid. Then the camera takes one photo. Back come the height at
-which the pin stopped (or none if it reached Z in the air), the level of the liquid the tip is in (or none), and
-the photo positions in pixels of the grid-line crossings it can see (each with its bed position), of every colony (with its apparent diameter) and of the pin
-tip. Test touches are gentle and never count as crashes or picks. A point outside the robot's range is refused at
-no charge. (drafted by the assistant, confirmed)
-Example (invented numbers; only the form matters) (image_only): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; top picture top.png; front picture side.png |
-Example (invented numbers; only the form matters) (heights_given): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; grid crossing (50, 5) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
+One experiment (image_only): a short list of nozzle positions (up to 40) that the nozzle follows from the start
+position, as a protocol would be replayed, until it finishes or the pin first hits something. Back come the events
+on the way (agar touched, colony picked, liquid or ethanol entered, with the nozzle height), where and why it stopped,
+where the nozzle ended, and two square-on pictures, from above and from the front, with the pin in frame. A position
+outside the robot's range is refused at no charge. (drafted by the assistant, confirmed)
+One experiment (heights_given): the same list of moves and the same events, stop and end position, plus the camera's
+photo positions in pixels of the grid-line crossings it can see (each with its bed position), of every colony (with
+its apparent diameter) and of the pin tip where it ended. A position outside the robot's range is refused at no
+charge. (drafted by the assistant, confirmed)
+Example (invented numbers; only the form matters) (image_only): | nozzle to (120, 80, 180), then down to Z 0 | move 2: the pin tip touched the agar at Z 41.8; stopped in move 2, the pin went through the agar to the dish floor; top picture top.png; front picture side.png |
+Example (invented numbers; only the form matters) (heights_given): | nozzle to (120, 80, 180), then down to Z 0 | move 2: the pin tip touched the agar at Z 41.8; stopped in move 2, the pin went through the agar to the dish floor; grid crossing (50, 5) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
 Results before the final answer: yes, after each experiment (default)
 Budget: 10
 

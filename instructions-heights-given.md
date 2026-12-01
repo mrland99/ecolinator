@@ -22,12 +22,15 @@ camera's height, position or turn, or where any colony is in mm.
 The pin is attached below the nozzle: its tip hangs `pin_length_mm` below the nozzle. Every Z you send and every Z
 the robot reports is printer Z, the height of the nozzle; the pin tip is lower by the pin length.
 
-One experiment sends the pin to a point (x, y) and lowers it toward height z. The pin stops early if it meets
-something solid. Then the camera takes one photo. The report gives the height at which the pin stopped (or null if
-it reached z in the air), the level of the liquid the tip is in (or null), and the photo positions in pixels of the
-grid-line crossings the camera sees (each with its bed position in mm), of every colony (with its apparent
-diameter) and of the pin tip. Test touches are gentle: they never
-count as crashes or picks. Measurements carry a little noise. You have {{budget}} experiments.
+One experiment is a short list of nozzle positions (up to {{experiment.request_schema.properties.moves.maxItems}}). The nozzle starts at its start position and visits
+them in order in straight lines, exactly as your final protocol would be replayed, until it finishes or the pin
+first hits something. Nothing is lost when an experiment stops early: the run simply ends there. The report lists
+what happened on the way, in order (the pin tip touched the agar, picked up a colony, entered a tube's liquid or the
+ethanol), each with the move it happened in and the printer Z of the nozzle at that moment; whether the run stopped
+early, in which move and why; and where the nozzle ended. A single move straight down onto something tells you its
+height. The report also gives what the camera sees with the pin where it ended: the photo positions in
+pixels of the grid-line crossings it sees (each with its bed position in mm), of every colony (with its apparent
+diameter) and of the pin tip. Measurements carry a little noise. You have {{budget}} experiments.
 
 Your final answer is the protocol: a list of nozzle positions, each with a step number; the step numbers, not
 the order of the list, set the order. They are visited in order of step, each

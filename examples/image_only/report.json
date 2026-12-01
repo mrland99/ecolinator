@@ -1,1 +1,1 @@
-{"pin_stopped_at": 39.8, "liquid_at": null, "top_image": "lab/experiments/0001/top.png", "side_image": "lab/experiments/0001/side.png"}
+{"events": [{"move": 2, "event": "the pin tip touched the agar", "nozzle_z": 41.8}], "stopped": {"move": 2, "reason": "the pin went through the agar to the dish floor"}, "final_position": [120.0, 80.0, 39.8], "top_image": "lab/experiments/0001/top.png", "side_image": "lab/experiments/0001/side.png"}

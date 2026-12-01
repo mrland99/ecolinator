@@ -17,15 +17,18 @@ dish, the colonies, the tubes and the ethanol box are, and every height, you rea
 The pin is attached below the nozzle: its tip hangs `pin_length_mm` below the nozzle. Every Z you send and every Z
 the robot reports is printer Z, the height of the nozzle; the pin tip is lower by the pin length.
 
-One experiment sends the pin to a point (x, y) and lowers it toward height z. The pin stops early if it meets
-something solid. Then two cameras take one square-on picture each (no perspective), saved as PNG files whose paths
+One experiment is a short list of nozzle positions (up to {{experiment.request_schema.properties.moves.maxItems}}). The nozzle starts at its start position and visits
+them in order in straight lines, exactly as your final protocol would be replayed, until it finishes or the pin
+first hits something. Nothing is lost when an experiment stops early: the run simply ends there. The report lists
+what happened on the way, in order (the pin tip touched the agar, picked up a colony, entered a tube's liquid or the
+ethanol), each with the move it happened in and the printer Z of the nozzle at that moment; whether the run stopped
+early, in which move and why; and where the nozzle ended. A single move straight down onto something tells you its
+height. Then two cameras take one square-on picture each (no perspective), saved as PNG files whose paths
 are in the report: `top_image` looks straight down at the whole bed, and `side_image` looks at the deck from the
 front. Both pictures use the same, unknown number of pixels per mm and the same horizontal offset, so a robot X
 falls on the same image column in both; image rows grow toward the front of the bed (top image) and downward (side
-image). The pin is always in frame, so its known length gives the scale. The report also gives the height at which
-the pin stopped (or null if it reached z in the air) and the level of the liquid the tip is in (or null). Test
-touches are gentle: they never count as crashes or picks. Measurements carry a little noise. You have {{budget}}
-experiments.
+image). The pin is always in frame, so its known length gives the scale. Measurements carry a little noise. You have
+{{budget}} experiments.
 
 Colours in both pictures (red, green, blue): print sheet (62, 72, 62) with dashed grid lines (205, 210, 195);
 colonies (230, 110, 80); agar (245, 225, 150); dish wall (200, 170, 90); tube wall (30, 90, 200); tube liquid

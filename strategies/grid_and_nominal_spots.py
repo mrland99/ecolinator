@@ -37,8 +37,10 @@ def play(box, rng):
     # One touch at the centre for the agar height; map the photo with the flat bed grid alone; use the nominal
     # tube and wash positions without probing them, dipping the pin tip to typical depths (50 mm up in a tube,
     # 15 mm up in the box).
-    r = box.run_experiment({"x": float(cx), "y": float(cy), "z": 0.0})["report"]
-    surface = r["pin_stopped_at"] or 10.0
+    r = box.run_experiment({"moves": [{"x": float(cx), "y": float(cy), "z": 190.0},
+                                      {"x": float(cx), "y": float(cy), "z": 0.0}]})["report"]
+    touched = [e["nozzle_z"] for e in r["events"] if "agar" in e["event"]]
+    surface = touched[0] if touched else pin + 10.0
     grid = r["grid_px"]
     P = np.column_stack([np.array([[g["u"], g["v"]] for g in grid]), np.ones(len(grid))])
     A, *_ = np.linalg.lstsq(P, np.array([[g["x_mm"], g["y_mm"]] for g in grid], float), rcond=None)

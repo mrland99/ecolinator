@@ -249,35 +249,37 @@ def render_views(hidden, v, x, y, z_tip):
 # --- One experiment -----------------------------------------------------------------------------------------------
 
 def oracle(request, hidden, context):
-    v, cam = context.variant, hidden["camera"]
+    """One experiment: the nozzle starts at the start position and follows the requested moves until it finishes or
+    the pin first hits something. Back come what happened on the way, where the pin ended, and what the camera
+    (heights_given) or the two cameras (image_only) see there."""
+    v, pin = context.variant, hidden["pin"]
     rng = context.rng()
-    noise = v["pixel_noise"]
-    pin = hidden["pin"]
-    x, y, z = request["x"], request["y"], request["z"] - pin       # z is now the pin tip's height
+    events, crash, _, end = trace(hidden, v, request["moves"])
+
+    def height(h):
+        return round(float(h + pin + rng.normal(0, v["height_noise_mm"])), 2)   # printer Z of the nozzle
+    words = {"agar": "the pin tip touched the agar", "wash": "the pin tip entered the ethanol"}
+    log = []
+    for kind, what, k, p in events:
+        text = words.get(kind) or (f"the pin picked up colony {what}" if kind == "pick"
+                                   else f"the pin tip entered the liquid in {what}")
+        log.append({"move": k + 1, "event": text, "nozzle_z": height(p[2])})
+    x, y, z_tip = (float(c) for c in end)
+    report = {"events": log,
+              "stopped": ({"move": crash[0] + 1, "reason": crash[1]} if crash else None),
+              "final_position": [round(x, 2), round(y, 2), height(z_tip)]}
+    if v.get("image_only"):
+        top, side = render_views(hidden, v, x, y, z_tip)
+        report["top_image"] = File("top.png", top, "image/png")
+        report["side_image"] = File("side.png", side, "image/png")
+        return report
+
+    cam, noise = hidden["camera"], v["pixel_noise"]
 
     def px(px_x, px_y, px_z):
         u, w = project(cam, px_x, px_y, px_z)
         return [round(float(u + rng.normal(0, noise)), 1), round(float(w + rng.normal(0, noise)), 1)]
-
-    floor, _ = floor_at(hidden, v, x, y)
-    touched = z <= floor
-    z_tip = floor if touched else z
-    level, _ = liquid_at(hidden, v, x, y)
-    wet = level is not None and z_tip < level
-
-    def height(h):
-        return round(float(h + rng.normal(0, v["height_noise_mm"])), 2)
-
-    if v.get("image_only"):
-        top, side = render_views(hidden, v, x, y, z_tip)
-        return {"pin_stopped_at": height(z_tip + pin) if touched else None,
-                "liquid_at": height(level + pin) if wet else None,
-                "top_image": File("top.png", top, "image/png"), "side_image": File("side.png", side, "image/png")}
-
     tip = px(x, y, z_tip)
-    in_view = 0 <= tip[0] <= IMAGE_W and 0 <= tip[1] <= IMAGE_H
-    # Crossings of the grid lines printed on the print sheet (height 0) that the camera sees: not hidden
-    # under the dish, and inside the photo.
     hide = v["dish_radius_mm"] + v["dish_wall_mm"] + 1.0
     grid = []
     for gx in v["grid_x_mm"]:
@@ -292,55 +294,64 @@ def oracle(request, hidden, context):
     for name, c in hidden["colonies"].items():
         u, w = px(c["x"], c["y"], hidden["surface"])
         colonies[name] = {"u": u, "v": w, "diameter": round(float(2 * c["r"] * scale + rng.normal(0, noise)), 1)}
-
-    # Heights are reported as printer Z (the nozzle height), as the printer itself reports them.
-    return {"pin_stopped_at": height(z_tip + pin) if touched else None,
-            "liquid_at": height(level + pin) if wet else None,
-            "pin_tip_px": tip if in_view else None,
-            "grid_px": grid, "colonies_px": colonies}
+    report.update({"pin_tip_px": tip if (0 <= tip[0] <= IMAGE_W and 0 <= tip[1] <= IMAGE_H) else None,
+                   "grid_px": grid, "colonies_px": colonies})
+    return report
 
 
 # --- Scoring a protocol -------------------------------------------------------------------------------------------
 
-def run_protocol(hidden, v, moves):
-    """Replay the moves in straight lines from the start position.
+def trace(hidden, v, moves):
+    """Follow the pin tip along the moves, in straight lines from the start position, until the first crash.
 
-    Returns the events in order (a colony picked, a tube dipped into, a wash) and, if the pin crashed, why.
+    Returns (events, crash, crash_tip, end_tip). Each event is (kind, what, move index, tip position): "agar" when
+    the tip first enters the agar, "pick" for a colony, "dip" for a tube's liquid, "wash" for the ethanol. `crash`
+    is (move index, reason) or None; `crash_tip` is where the tip was then; `end_tip` where it ended.
     """
     tip = np.array([0.0, 0.0, hidden["pin"]])                    # moves give the nozzle; follow the pin tip
     pos = np.array(v["start_mm"], float) - tip
     events, in_liquid, entry, picked_here = [], None, None, set()
-    for k, m in enumerate(sorted(moves, key=lambda m: m.get("step", 0))):
+    for k, m in enumerate(moves):
         target = np.array([m["x"], m["y"], m["z"]], float) - tip
         n = max(1, int(np.ceil(np.linalg.norm(target - pos) / STEP_MM)))
         for i in range(1, n + 1):
-            x, y, z = pos + (target - pos) * i / n
+            p = pos + (target - pos) * i / n
+            x, y, z = p
             floor, what = floor_at(hidden, v, x, y)
             if what == "agar" and z < floor:
-                if z < floor - v["agar_max_depth_mm"]:
-                    return events, f"move {k + 1}: the pin hit the dish floor"
                 if entry is None:
                     entry, picked_here = (x, y), set()
-                elif np.hypot(x - entry[0], y - entry[1]) > v["agar_drag_mm"]:
-                    return events, f"move {k + 1}: the pin was dragged through the agar"
+                    events.append(("agar", None, k, (x, y, floor)))
+                if z < floor - v["agar_max_depth_mm"]:
+                    return events, (k, "the pin went through the agar to the dish floor"), p, p
+                if np.hypot(x - entry[0], y - entry[1]) > v["agar_drag_mm"]:
+                    return events, (k, "the pin was dragged sideways through the agar"), p, p
                 if z <= floor - v["pick_depth_mm"][0]:
                     for name, c in hidden["colonies"].items():
                         if name not in picked_here and np.hypot(x - c["x"], y - c["y"]) <= c["r"]:
                             picked_here.add(name)
-                            events.append(("pick", name))
+                            events.append(("pick", name, k, tuple(p)))
                 continue
             entry = None
             if z < floor - 1e-9:
-                return events, f"move {k + 1}: the pin hit the {what}"
+                return events, (k, f"the pin hit the {what}"), np.array([x, y, floor]), np.array([x, y, floor])
             level, liquid = liquid_at(hidden, v, x, y)
             if level is not None and z < level:
                 if in_liquid != liquid:
                     in_liquid = liquid
-                    events.append(("wash", None) if liquid == "wash" else ("dip", liquid))
+                    events.append(("wash" if liquid == "wash" else "dip", None if liquid == "wash" else liquid,
+                                   k, (x, y, level)))
             else:
                 in_liquid = None
         pos = target
-    return events, None
+    return events, None, None, pos
+
+
+def run_protocol(hidden, v, moves):
+    """Replay a submitted protocol: the events that matter for scoring, and why it crashed, if it did."""
+    events, crash, _, _ = trace(hidden, v, sorted(moves, key=lambda m: m.get("step", 0)))
+    kept = [(kind, what) for kind, what, _, _ in events if kind != "agar"]
+    return kept, (f"move {crash[0] + 1}: {crash[1]}" if crash else None)
 
 
 def milestones(events, tube_names):

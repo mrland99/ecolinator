@@ -49,7 +49,7 @@ def play_images(box, start, s):
     from PIL import Image
     pin = start["public"]["pin_length_mm"]
     x0, y0, z0 = s["start_mm"]
-    rep = box.run_experiment({"x": float(x0), "y": float(y0), "z": float(z0)})["report"]   # stay put, look
+    rep = box.run_experiment({"moves": [{"x": float(x0), "y": float(y0), "z": float(z0)}]})["report"]   # stay put, look
     top = np.array(Image.open(io.BytesIO(box.read_file(rep["top_image"]))).convert("RGB")).astype(int)
     side = np.array(Image.open(io.BytesIO(box.read_file(rep["side_image"]))).convert("RGB")).astype(int)
 
@@ -102,6 +102,18 @@ def play_images(box, start, s):
     return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}
 
 
+def lower(box, x, y, z, high=190.0):
+    """One experiment: fly high to (x, y), then lower to z. Returns the report and the first event heights."""
+    r = box.run_experiment({"moves": [{"x": float(x), "y": float(y), "z": high},
+                                      {"x": float(x), "y": float(y), "z": float(z)}]})["report"]
+    first = {}
+    for e in r["events"]:
+        key = "agar" if "agar" in e["event"] else ("liquid" if "liquid" in e["event"] or "ethanol" in e["event"] else None)
+        if key and key not in first:
+            first[key] = e["nozzle_z"]
+    return r, first
+
+
 def centre(b):
     """Middle of a bounding box from `boxes_mm`, in mm."""
     return (b["x_min"] + b["x_max"]) / 2, (b["y_min"] + b["y_max"]) / 2
@@ -117,16 +129,15 @@ def play(box, rng):
     boxes = start["public"]["boxes_mm"]
     cx, cy = centre(boxes["dish"])
 
-    def probe(x, y, z=0.0):
-        return box.run_experiment({"x": float(x), "y": float(y), "z": float(z)})["report"]
-
-    # 1. Plate: touch the agar at three points; each gives its height and where that point appears in the photo.
-    points, pixels, heights, photo = [], [], [], None
+    # 1. Plate: lower onto the agar once for its height; then hold the tip just above the agar at three points, so
+    #    each photo shows where that point appears at agar height.
+    _, seen = lower(box, cx, cy, 0.0)
+    surface = seen["agar"]
+    points, pixels, photo = [], [], None
     for dx, dy in [(0, 0), (-20, -15), (20, -15)]:
-        photo = probe(cx + dx, cy + dy)
-        if photo["pin_stopped_at"] is not None and photo["pin_tip_px"] is not None:
-            points.append([cx + dx, cy + dy]); pixels.append(photo["pin_tip_px"]); heights.append(photo["pin_stopped_at"])
-    surface = float(np.median(heights))
+        photo, _ = lower(box, cx + dx, cy + dy, surface + 0.1)
+        if photo["pin_tip_px"] is not None:
+            points.append([cx + dx, cy + dy]); pixels.append(photo["pin_tip_px"])
     A = affine(pixels, points)
     where = {n: np.array([photo["colonies_px"][n]["u"], photo["colonies_px"][n]["v"], 1.0]) @ A for n in colonies}
 
@@ -141,14 +152,14 @@ def play(box, rng):
     dips = {}
     for tube, (tx, ty) in sorted((n, centre(boxes[n])) for n in ("T1", "T2")):
         for dx, dy in TUBE_SEARCH:
-            r = probe(tx + dx, ty + dy)
-            if r["liquid_at"] is not None:
-                dips[tube] = (tx + dx, ty + dy, r["liquid_at"] - 3.0)
+            _, seen = lower(box, tx + dx, ty + dy, 0.0)
+            if "liquid" in seen:
+                dips[tube] = (tx + dx, ty + dy, seen["liquid"] - 3.0)
                 break
     # 3. Wash box: one dip gives the ethanol level.
     wx, wy = centre(boxes["wash_box"])
-    w = probe(wx, wy)
-    wash = (wx, wy, (w["liquid_at"] if w["liquid_at"] is not None else 20.0) - 3.0)
+    _, seen = lower(box, wx, wy, 0.0)
+    wash = (wx, wy, seen.get("liquid", 20.0) - 3.0)
 
     tube_names = sorted(dips)
     moves = []
