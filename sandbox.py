@@ -266,7 +266,7 @@ def oracle(request, hidden, context):
         log.append({"move": k + 1, "event": text, "nozzle_z": height(p[2])})
     x, y, z_tip = (float(c) for c in end)
     report = {"events": log,
-              "stopped": ({"move": crash[0] + 1, "reason": crash[1]} if crash else None),
+              "crashed_in_move": (crash[0] + 1 if crash else None),
               "final_position": [round(x, 2), round(y, 2), height(z_tip)]}
     if v.get("image_only"):
         top, side = render_views(hidden, v, x, y, z_tip)

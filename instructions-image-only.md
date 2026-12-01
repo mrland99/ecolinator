@@ -20,8 +20,8 @@ One experiment is a short list of nozzle positions (up to {{experiment.request_s
 them in order in straight lines, exactly as your final protocol would be replayed, until it finishes or the pin
 first hits something. Nothing is lost when an experiment stops early: the run simply ends there. The report lists
 what happened on the way, in order (the pin tip touched the agar, picked up a colony, entered a tube's liquid or the
-ethanol), each with the move it happened in and the printer Z of the nozzle at that moment; whether the run stopped
-early, in which move and why; and where the nozzle ended. A single move straight down onto something tells you its
+ethanol), each with the move it happened in and the printer Z of the nozzle at that moment; whether the pin crashed,
+and in which move; and where the nozzle ended. A single move straight down onto something tells you its
 height. Then two cameras take one square-on picture each (no perspective), saved as PNG files whose paths
 are in the report: `top_image` looks straight down at the whole bed, and `side_image` looks at the deck from the
 front. Both pictures use the same, unknown number of pixels per mm and the same horizontal offset, so a robot X

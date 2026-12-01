@@ -25,8 +25,8 @@ One experiment is a short list of nozzle positions (up to {{experiment.request_s
 them in order in straight lines, exactly as your final protocol would be replayed, until it finishes or the pin
 first hits something. Nothing is lost when an experiment stops early: the run simply ends there. The report lists
 what happened on the way, in order (the pin tip touched the agar, picked up a colony, entered a tube's liquid or the
-ethanol), each with the move it happened in and the printer Z of the nozzle at that moment; whether the run stopped
-early, in which move and why; and where the nozzle ended. A single move straight down onto something tells you its
+ethanol), each with the move it happened in and the printer Z of the nozzle at that moment; whether the pin crashed,
+and in which move; and where the nozzle ended. A single move straight down onto something tells you its
 height. The report also gives what the camera sees with the pin where it ended: the photo positions in
 pixels of the grid-line crossings it sees (each with its bed position in mm), of every colony (with its apparent
 diameter) and of the pin tip. Measurements carry a little noise. You have {{budget}} experiments.

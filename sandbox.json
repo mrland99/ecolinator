@@ -80,20 +80,12 @@
           },
           "description": "What happened on the way, in order: the move it happened in, what happened, and the printer Z of the nozzle at that moment."
         },
-        "stopped": {
+        "crashed_in_move": {
           "type": [
-            "object",
+            "integer",
             "null"
           ],
-          "properties": {
-            "move": {
-              "type": "integer"
-            },
-            "reason": {
-              "type": "string"
-            }
-          },
-          "description": "Where the run stopped early because the pin hit something, and why; null if every move was completed."
+          "description": "The move in which the pin crashed and the run stopped, or null if every move was completed."
         },
         "final_position": {
           "type": "array",
@@ -162,7 +154,7 @@
       },
       "required": [
         "events",
-        "stopped",
+        "crashed_in_move",
         "final_position"
       ],
       "additionalProperties": false
