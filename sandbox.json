@@ -204,7 +204,7 @@
       "name": "full",
       "budget": 14,
       "settings": {
-        "markers": {
+        "markers_mm": {
           "M0": [
             70,
             30
@@ -222,7 +222,7 @@
             140
           ]
         },
-        "tubes": {
+        "tubes_nominal_mm": {
           "T1": [
             95,
             185
@@ -232,11 +232,11 @@
             185
           ]
         },
-        "wash_box": [
+        "wash_box_nominal_mm": [
           195,
           185
         ],
-        "start": [
+        "start_mm": [
           240,
           105,
           180
@@ -262,7 +262,7 @@
       "name": "heights_given",
       "budget": 14,
       "settings": {
-        "markers": {
+        "markers_mm": {
           "M0": [
             70,
             30
@@ -280,7 +280,7 @@
             140
           ]
         },
-        "tubes": {
+        "tubes_nominal_mm": {
           "T1": [
             95,
             185
@@ -290,11 +290,11 @@
             185
           ]
         },
-        "wash_box": [
+        "wash_box_nominal_mm": [
           195,
           185
         ],
-        "start": [
+        "start_mm": [
           240,
           105,
           180

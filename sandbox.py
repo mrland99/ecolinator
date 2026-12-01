@@ -30,7 +30,7 @@ def instances(seed, variant):
     def jitter(p, size):
         return (np.asarray(p, float) + rng.uniform(-1, 1, 2) * size).tolist()
 
-    nominal = np.mean(list(variant["markers"].values()), axis=0)      # the dish sits between the markers
+    nominal = np.mean(list(variant["markers_mm"].values()), axis=0)      # the dish sits between the markers
     dish = jitter(nominal, variant["dish_offset_mm"])
     surface = float(rng.uniform(*variant["surface_mm"]))
     dish_rim = surface + float(rng.uniform(*variant["dish_rim_above_agar_mm"]))
@@ -54,13 +54,13 @@ def instances(seed, variant):
 
     rim = float(rng.uniform(*variant["tube_rim_mm"]))
     tubes = {}
-    for name, p in variant["tubes"].items():
+    for name, p in variant["tubes_nominal_mm"].items():
         top = rim + float(rng.uniform(-1, 1) * variant["tube_rim_spread_mm"])
         tubes[name] = {"xy": jitter(p, variant["tube_offset_mm"]), "rim": top,
                        "liquid": top - float(rng.uniform(*variant["tube_liquid_below_rim_mm"])),
                        "bottom": top - variant["tube_depth_mm"]}
     box_rim = float(rng.uniform(*variant["wash_rim_mm"]))
-    wash = {"xy": jitter(variant["wash_box"], variant["wash_offset_mm"]), "rim": box_rim,
+    wash = {"xy": jitter(variant["wash_box_nominal_mm"], variant["wash_offset_mm"]), "rim": box_rim,
             "liquid": box_rim - float(rng.uniform(*variant["wash_liquid_below_rim_mm"]))}
 
     pin = round(float(rng.uniform(*variant["pin_length_mm"])), 1)
@@ -110,7 +110,7 @@ def reference_protocol(hidden, v):
                         (t["xy"][0], t["xy"][1], (t["liquid"] + t["bottom"]) / 2), wash]:
             points += [(x, y, travel), (x, y, z), (x, y, travel)]
     # Back to the start, within the tolerance (offset by 0.2 mm so the padded answer does not repeat public numbers).
-    points.append(tuple(np.array(v["start"], float) - [0.2, 0.2, hidden["pin"] + 0.2]))
+    points.append(tuple(np.array(v["start_mm"], float) - [0.2, 0.2, hidden["pin"] + 0.2]))
     count = v["moves_count"]
     points += [points[-1]] * (count - len(points))
     # Moves are printer (nozzle) heights: the pin tip hangs `pin` mm below the nozzle.
@@ -179,7 +179,7 @@ def oracle(request, hidden, context):
 
     tip = px(x, y, z_tip)
     in_view = 0 <= tip[0] <= IMAGE_W and 0 <= tip[1] <= IMAGE_H
-    markers = {m: px(p[0], p[1], 0.0) for m, p in v["markers"].items()}
+    markers = {m: px(p[0], p[1], 0.0) for m, p in v["markers_mm"].items()}
     colonies = {}
     scale = cam["focal"] / (cam["height"] - hidden["surface"])
     for name, c in hidden["colonies"].items():
@@ -204,7 +204,7 @@ def run_protocol(hidden, v, moves):
     Returns the events in order (a colony picked, a tube dipped into, a wash) and, if the pin crashed, why.
     """
     tip = np.array([0.0, 0.0, hidden["pin"]])                    # moves give the nozzle; follow the pin tip
-    pos = np.array(v["start"], float) - tip
+    pos = np.array(v["start_mm"], float) - tip
     events, in_liquid, entry, picked_here = [], None, None, set()
     for k, m in enumerate(sorted(moves, key=lambda m: m.get("step", 0))):
         target = np.array([m["x"], m["y"], m["z"]], float) - tip
@@ -274,7 +274,7 @@ def evaluate(hidden, submission, context):
     events, crash = run_protocol(hidden, v, submission["moves"])
     done, pure = milestones(events, sorted(hidden["tubes"]))
     # Moves that change the pin's position; repeated positions (used to fill unused steps) are free.
-    pos, used, distance = np.array(v["start"], float), 0, 0.0
+    pos, used, distance = np.array(v["start_mm"], float), 0, 0.0
     for m in sorted(submission["moves"], key=lambda m: m.get("step", 0)):
         target = np.array([m["x"], m["y"], m["z"]], float)
         step = float(np.linalg.norm(target - pos))
@@ -282,7 +282,7 @@ def evaluate(hidden, submission, context):
             used += 1
             distance += step
         pos = target
-    parked = bool(np.linalg.norm(pos - np.array(v["start"], float)) <= v["park_tolerance_mm"])
+    parked = bool(np.linalg.norm(pos - np.array(v["start_mm"], float)) <= v["park_tolerance_mm"])
     if done == 6 and parked and not crash:
         done = 7
     finished = done == 7

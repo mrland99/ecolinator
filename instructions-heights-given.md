@@ -8,7 +8,8 @@ pick one colony, put it into the first tube (T1), wash the pin in the ethanol, p
 into the second tube (T2), wash the pin again, and return the nozzle to its start position. The pin tip must never touch anything solid, including the dish's wall and floor, must not be pushed through the
 agar to the dish floor or dragged sideways through the agar, and must not carry one colony into the other tube.
 
-What you know from the start (the describe tool lists the numbers): the pin's start position, the robot coordinates of
+What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `markers_mm`,
+`tubes_nominal_mm`, `wash_box_nominal_mm`): the pin's start position, the robot coordinates of
 four square markers taped flat on the bed around the plate, the names of the colonies, and the nominal positions
 of the two tube openings and of the middle of the ethanol box. The tubes are 15 mL conical tubes with an opening
 about 13 mm across; the nominal positions may be off by several mm. A fixed camera looks straight down at the
