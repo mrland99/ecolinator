@@ -6,8 +6,7 @@ On the bed sit an agar plate with bacterial colonies, two culture tubes with liq
 the back, and an open box of ethanol beside the rack. Your job is to hand in the robot's moves for this protocol:
 pick one colony, put it into the first tube (T1), wash the pin in the ethanol, pick a different colony, put it
 into the second tube (T2), wash the pin again, and return the nozzle to its start position. The pin tip must never touch anything solid, including the dish's wall and floor, must not be pushed through the
-agar to the dish floor, and must enter and leave the agar straight up and down (any sideways movement of more
-than a fraction of a millimetre while the tip is in the agar counts as dragging, which is a crash), and must not carry one colony into the other tube.
+agar to the dish floor or dragged sideways through the agar, and must not carry one colony into the other tube.
 
 What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `grid_x_mm`,
 `grid_y_mm`, `dish_nominal_mm`,
