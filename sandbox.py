@@ -71,11 +71,17 @@ def instances(seed, variant):
         r_out, r_dish = variant["tube_outer_radius_mm"], variant["dish_radius_mm"]
         hx, hy = variant["wash_half_size_mm"]
 
-        def box(cx, cy, ax, ay):
+        def box(cx, cy, ax, ay, z0, z1):
             return {"x_min": round(cx - ax, 1), "x_max": round(cx + ax, 1),
-                    "y_min": round(cy - ay, 1), "y_max": round(cy + ay, 1)}
-        public["boxes_mm"] = {**{n: box(*t["xy"], r_out, r_out) for n, t in tubes.items()},
-                              "dish": box(*dish, r_dish, r_dish), "wash_box": box(*wash["xy"], hx, hy)}
+                    "y_min": round(cy - ay, 1), "y_max": round(cy + ay, 1),
+                    "z_min": round(z0, 1), "z_max": round(z1, 1)}
+        public["boxes_mm"] = {**{n: box(*t["xy"], r_out, r_out, t["bottom"], t["rim"]) for n, t in tubes.items()},
+                              "dish": box(*dish, r_dish, r_dish, 0.0, surface),
+                              "wash_box": box(*wash["xy"], hx, hy, 0.0, box_rim)}
+        public["targets_z_mm"] = {"travel": round(max(t["rim"] for t in tubes.values()) + 20.0, 1),
+                                  "pick": round(surface - float(np.mean(variant["pick_depth_mm"])), 1),
+                                  **{f"{n}_dip": round(t["liquid"] - 10.0, 1) for n, t in tubes.items()},
+                                  "wash_dip": round((wash["liquid"] + variant["wash_floor_mm"]) / 2, 1)}
     return {"public": public, "hidden": hidden}
 
 
