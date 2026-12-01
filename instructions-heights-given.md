@@ -13,8 +13,9 @@ four square markers taped flat on the bed around the plate, the names of the col
 of the two tube openings and of the middle of the ethanol box. The tubes are 15 mL conical tubes with an opening
 about 13 mm across; the nominal positions may be off by several mm. A fixed camera looks straight down at the
 plate. You are also told the heights in mm of the agar surface, of each tube rim, of the ethanol box rim and of each
-liquid surface (the list `heights_mm`). You are not told the camera's height, position or turn, or the exact
-positions of the dish, the tubes and the box.
+liquid surface (the list `heights_mm`). You are also told the outline of each tube, of the dish and of the ethanol
+box seen from above, as the lowest and highest X and Y it covers in mm (the list `boxes_mm`). You are not told the
+camera's height, position or turn, or where any colony is in mm.
 
 One experiment sends the pin to a point (x, y) and lowers it toward height z. The pin stops early if it meets
 something solid. Then the camera takes one photo. The report gives the height at which the pin stopped (or null if

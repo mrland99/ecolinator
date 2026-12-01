@@ -68,6 +68,14 @@ def instances(seed, variant):
                                 **{f"{n}_rim": round(t["rim"], 1) for n, t in tubes.items()},
                                 **{f"{n}_liquid": round(t["liquid"], 1) for n, t in tubes.items()},
                                 "wash_box_rim": round(box_rim, 1), "wash_liquid": round(wash["liquid"], 1)}
+        r_out, r_dish = variant["tube_outer_radius_mm"], variant["dish_radius_mm"]
+        hx, hy = variant["wash_half_size_mm"]
+
+        def box(cx, cy, ax, ay):
+            return {"x_min": round(cx - ax, 1), "x_max": round(cx + ax, 1),
+                    "y_min": round(cy - ay, 1), "y_max": round(cy + ay, 1)}
+        public["boxes_mm"] = {**{n: box(*t["xy"], r_out, r_out) for n, t in tubes.items()},
+                              "dish": box(*dish, r_dish, r_dish), "wash_box": box(*wash["xy"], hx, hy)}
     return {"public": public, "hidden": hidden}
 
 

@@ -25,13 +25,14 @@ Hidden information
   coordinates of the four markers, the names of the colonies, and the nominal positions of the two tubes and the
   ethanol box, which may be off by several mm.
 - The agent knows from the start (heights_given): the same, plus the heights of the agar surface, of each tube
-  rim, of the ethanol box rim and of each liquid surface.
+  rim, of the ethanol box rim and of each liquid surface, and the outline from above (lowest and highest X and Y)
+  of each tube, of the dish and of the ethanol box.
 - It learns only by experiment: where the markers, the colonies and the pin tip appear in the photo, the height
   at which the lowered pin stopped, and the liquid level its tip is in.
 - It is never shown (full): the camera's height, position and turn, the height of the agar, the true positions and
   heights of the dish, tubes, rack and box, the liquid levels, or the colonies' robot coordinates and sizes.
-- It is never shown (heights_given): the camera's height, position and turn, the true positions of the dish,
-  tubes, rack and box, or the colonies' robot coordinates and sizes.
+- It is never shown (heights_given): the camera's height, position and turn, or the colonies' robot coordinates
+  and sizes.
 - Where else this exists: nowhere. Each hidden setup is drawn from a seed.
 What a well-read agent could guess with no experiments: that it should travel high and dip vertically, roughly
 where the dish sits, and a typical agar and tube height, but not where any single colony or tube opening is to
