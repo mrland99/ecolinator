@@ -349,30 +349,6 @@
   ],
   "check_notes": [
     {
-      "test": "V3",
-      "variant": null,
-      "note": "Changed after the last review: used_for now states the move count, the travel distance and the return to the start. The saved answers predate it.",
-      "by": "assistant"
-    },
-    {
-      "test": "V4",
-      "variant": null,
-      "note": "Changed after the last review: the specification now lists the 15 mL tube with an opening about 13 mm across among what the agent knows from the start. The saved answers predate it.",
-      "by": "assistant"
-    },
-    {
-      "test": "V7",
-      "variant": null,
-      "note": "Changed after the last review: the instructions now define Z as printer Z, the nozzle height, and call the start the nozzle's start position; the protocol is replayed on the simulated deck. The saved answers predate it.",
-      "by": "assistant"
-    },
-    {
-      "test": "V10",
-      "variant": null,
-      "note": "Changed after the last review: the shortcut now dips the pin tip to typical depths from the stated pin length instead of fixed nozzle heights, so it fails only through the parallax and the tube offsets it names. The saved answers predate it.",
-      "by": "assistant"
-    },
-    {
       "test": "F2",
       "variant": "image_only",
       "by": "assistant",
