@@ -1,5 +1,5 @@
 # Specification: colony picker protocol
-Authors: Max, Meril
+Authors: Max, Meril, Talha
 
 ## 1. What should the agent discover?
 Question: A colony-picking robot (a 3D printer with a floating pin attached below its nozzle) must pick a colony

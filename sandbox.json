@@ -2,7 +2,8 @@
   "name": "colony-picker-protocol",
   "authors": [
     "Max",
-    "Meril"
+    "Meril",
+    "Talha"
   ],
   "oracle": {
     "kind": "dry"
@@ -375,7 +376,72 @@
       "variant": "image_only",
       "by": "assistant",
       "note": "Intended. The numbers 200 and 210 in the image-only instructions are parts of red-green-blue colour codes, not settings.",
-      "measured": {"numbers": [{"where": "instructions-image-only.md", "number": "210", "equals": ["experiment.request_schema.properties.moves.items.properties.y.maximum (image_only)", "final_submission.fields.moves.item.properties.y.maximum (image_only)", "experiment.request_schema.properties.moves.items.properties.y.maximum (heights_given)", "final_submission.fields.moves.item.properties.y.maximum (heights_given)"]}, {"where": "instructions-image-only.md", "number": "200", "equals": ["experiment.request_schema.properties.moves.items.properties.z.maximum (image_only)", "final_submission.fields.moves.count (image_only)", "final_submission.fields.moves.item.properties.step.maximum (image_only)", "final_submission.fields.moves.item.properties.z.maximum (image_only)", "experiment.request_schema.properties.moves.items.properties.z.maximum (heights_given)", "final_submission.fields.moves.count (heights_given)", "final_submission.fields.moves.item.properties.step.maximum (heights_given)", "final_submission.fields.moves.item.properties.z.maximum (heights_given)"]}, {"where": "instructions-image-only.md", "number": "200", "equals": ["experiment.request_schema.properties.moves.items.properties.z.maximum (image_only)", "final_submission.fields.moves.count (image_only)", "final_submission.fields.moves.item.properties.step.maximum (image_only)", "final_submission.fields.moves.item.properties.z.maximum (image_only)", "experiment.request_schema.properties.moves.items.properties.z.maximum (heights_given)", "final_submission.fields.moves.count (heights_given)", "final_submission.fields.moves.item.properties.step.maximum (heights_given)", "final_submission.fields.moves.item.properties.z.maximum (heights_given)"]}, {"where": "instructions-image-only.md", "number": "200", "equals": ["experiment.request_schema.properties.moves.items.properties.z.maximum (image_only)", "final_submission.fields.moves.count (image_only)", "final_submission.fields.moves.item.properties.step.maximum (image_only)", "final_submission.fields.moves.item.properties.z.maximum (image_only)", "experiment.request_schema.properties.moves.items.properties.z.maximum (heights_given)", "final_submission.fields.moves.count (heights_given)", "final_submission.fields.moves.item.properties.step.maximum (heights_given)", "final_submission.fields.moves.item.properties.z.maximum (heights_given)"]}, {"where": "instructions-image-only.md", "number": "210", "equals": ["experiment.request_schema.properties.moves.items.properties.y.maximum (image_only)", "final_submission.fields.moves.item.properties.y.maximum (image_only)", "experiment.request_schema.properties.moves.items.properties.y.maximum (heights_given)", "final_submission.fields.moves.item.properties.y.maximum (heights_given)"]}]}
+      "measured": {
+        "numbers": [
+          {
+            "where": "instructions-image-only.md",
+            "number": "210",
+            "equals": [
+              "experiment.request_schema.properties.moves.items.properties.y.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.y.maximum (image_only)",
+              "experiment.request_schema.properties.moves.items.properties.y.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.y.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "200",
+            "equals": [
+              "experiment.request_schema.properties.moves.items.properties.z.maximum (image_only)",
+              "final_submission.fields.moves.count (image_only)",
+              "final_submission.fields.moves.item.properties.step.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.z.maximum (image_only)",
+              "experiment.request_schema.properties.moves.items.properties.z.maximum (heights_given)",
+              "final_submission.fields.moves.count (heights_given)",
+              "final_submission.fields.moves.item.properties.step.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.z.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "200",
+            "equals": [
+              "experiment.request_schema.properties.moves.items.properties.z.maximum (image_only)",
+              "final_submission.fields.moves.count (image_only)",
+              "final_submission.fields.moves.item.properties.step.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.z.maximum (image_only)",
+              "experiment.request_schema.properties.moves.items.properties.z.maximum (heights_given)",
+              "final_submission.fields.moves.count (heights_given)",
+              "final_submission.fields.moves.item.properties.step.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.z.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "200",
+            "equals": [
+              "experiment.request_schema.properties.moves.items.properties.z.maximum (image_only)",
+              "final_submission.fields.moves.count (image_only)",
+              "final_submission.fields.moves.item.properties.step.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.z.maximum (image_only)",
+              "experiment.request_schema.properties.moves.items.properties.z.maximum (heights_given)",
+              "final_submission.fields.moves.count (heights_given)",
+              "final_submission.fields.moves.item.properties.step.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.z.maximum (heights_given)"
+            ]
+          },
+          {
+            "where": "instructions-image-only.md",
+            "number": "210",
+            "equals": [
+              "experiment.request_schema.properties.moves.items.properties.y.maximum (image_only)",
+              "final_submission.fields.moves.item.properties.y.maximum (image_only)",
+              "experiment.request_schema.properties.moves.items.properties.y.maximum (heights_given)",
+              "final_submission.fields.moves.item.properties.y.maximum (heights_given)"
+            ]
+          }
+        ]
+      }
     }
   ]
 }
