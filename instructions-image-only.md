@@ -6,7 +6,8 @@ On the bed sit an agar plate with bacterial colonies, two culture tubes with liq
 the back, and an open box of ethanol beside the rack. Your job is to hand in the robot's moves for this protocol:
 pick one colony, put it into the first tube (T1), wash the pin in the ethanol, pick a different colony, put it
 into the second tube (T2), wash the pin again, and return the nozzle to its start position. The goal is a protocol
-that does this without crashing, using as few moves and as little nozzle travel as possible.
+that does this without crashing, found in as few experiments as possible and using as few moves and as little
+nozzle travel as possible.
 
 What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `grid_x_mm`, `grid_y_mm`,
 `pin_length_mm`): the nozzle's start position, the grid lines printed flat on the smooth PEI print sheet (lines at
@@ -38,7 +39,7 @@ is (90, 90, 90).
 
 Your final answer is the protocol: a list of nozzle positions, each with a step number; the step numbers, not
 the order of the list, set the order. They are visited in order of step, each
-reached in a straight line from the one before, starting from the start position. It is replayed on the simulated deck.
+reached in a straight line from the one before, starting from the start position. It is replayed on the deck.
 T1 is the tube on the left (smaller X), T2 the one on the right. Dipping the tip into a tube's
 liquid passes whatever the pin carries into that tube; dipping it into the ethanol cleans the pin.
 Your result is scored by how few experiments you used to reach a protocol that works; the number of moves that
