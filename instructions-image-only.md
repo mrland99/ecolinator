@@ -10,7 +10,8 @@ agar to the dish floor or dragged sideways through the agar, and must not carry 
 
 What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `grid_x_mm`, `grid_y_mm`,
 `pin_length_mm`): the nozzle's start position, the grid lines printed flat on the smooth PEI print sheet (lines at
-X = `grid_x_mm` and Y = `grid_y_mm`), and the pin's length. You are told nothing else about the deck: where the
+X = `grid_x_mm` and Y = `grid_y_mm`), and the pin's length. The grid lines and the pin are your only references in mm: everything else appears in the pictures in pixels,
+and you convert pixels to mm yourself. You are told nothing else about the deck: where the
 dish, the colonies, the tubes and the ethanol box are, and every height, you read from the pictures.
 
 The pin is attached below the nozzle: its tip hangs `pin_length_mm` below the nozzle. Every Z you send and every Z

@@ -23,7 +23,8 @@ The hidden system is: invented, modelled on a real field
 The agent is told it is: the real thing, with real names
 Hidden information
 - The agent knows from the start (image_only): the robot's coordinate ranges, the start position of the nozzle,
-  the positions of the print sheet's grid lines and the pin length; nothing about where anything on the deck is.
+  the positions of the print sheet's grid lines and the pin length, its only references in mm; everything else
+  is in pixels in the pictures and the agent converts it to mm.
 - The agent knows from the start (heights_given): the labware is fixed in known places, so its positions and
   heights are given in mm, while colonies come only as pixels in a photo; so the same, plus the names of the colonies, that the tubes are
   15 mL tubes with an opening about 13 mm across, the heights of the agar surface, of each tube
