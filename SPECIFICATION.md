@@ -24,7 +24,8 @@ The agent is told it is: the real thing, with real names
 Hidden information
 - The agent knows from the start (image_only): the robot's coordinate ranges, the start position of the nozzle,
   the positions of the print sheet's grid lines and the pin length; nothing about where anything on the deck is.
-- The agent knows from the start (heights_given): the same, plus the names of the colonies, that the tubes are
+- The agent knows from the start (heights_given): the labware is fixed in known places, so its positions and
+  heights are given in mm, while colonies come only as pixels in a photo; so the same, plus the names of the colonies, that the tubes are
   15 mL tubes with an opening about 13 mm across, the heights of the agar surface, of each tube
   rim, of the ethanol box rim and of each liquid surface, the bounding box (lowest and highest X, Y and Z) of
   each tube, of the dish and of the ethanol box, and suggested heights to travel at, to pick at and to dip to.

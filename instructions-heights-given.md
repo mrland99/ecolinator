@@ -8,6 +8,9 @@ pick one colony, put it into the first tube (T1), wash the pin in the ethanol, p
 into the second tube (T2), wash the pin again, and return the nozzle to its start position. The pin tip must never touch anything solid, including the dish's wall and floor, must not be pushed through the
 agar to the dish floor or dragged sideways through the agar, and must not carry one colony into the other tube.
 
+The labware (dish, tubes, rack and ethanol box) is fixed in known places, so its positions and heights are given
+in mm. Colonies are not: they are found by taking a photo and working out their positions from it.
+
 What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `grid_x_mm`,
 `grid_y_mm`): the nozzle's start position, the grid lines printed flat on the smooth PEI print sheet (lines at
 X = `grid_x_mm` and Y = `grid_y_mm`), and the names of the colonies. The tubes are 15 mL conical tubes with an
