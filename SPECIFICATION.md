@@ -57,7 +57,7 @@ charge. (drafted by the assistant, confirmed)
 Example (invented numbers; only the form matters) (image_only): | nozzle to (120, 80, 180), then down to Z 0 | move 2: the pin tip touched the agar at Z 41.8; stopped in move 2, the pin went through the agar to the dish floor; top picture top.png; front picture side.png |
 Example (invented numbers; only the form matters) (heights_given): | nozzle to (120, 80, 180), then down to Z 0 | move 2: the pin tip touched the agar at Z 41.8; stopped in move 2, the pin went through the agar to the dish floor; grid crossing (50, 5) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
 Results before the final answer: yes, after each experiment (default)
-Budget: 10
+Budget: 20
 
 ## 4. What should it submit?
 Final submission: the protocol, a list of 200 numbered pin positions (X 0 to 250, Y 0 to 210, Z 0 to 200 mm)
