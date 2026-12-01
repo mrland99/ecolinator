@@ -72,11 +72,11 @@ confirmed)
 
 ## 5. How will we evaluate success?
 Held-out cases: none (default)
-Evaluation: (1) experiments used: how many experiments the agent ran before handing in a protocol that finishes
-all seven steps without a crash; a failed protocol counts as 21; lower is better; the main result. (2) moves used:
+Evaluation: (1) distance travelled: the total distance in mm the nozzle moves over a protocol that finishes all
+seven steps without a crash; a failed protocol counts as 100000; lower is better; the main result. (2) moves used:
 how many moves the protocol needs, counting only moves that change the pin's position; a failed protocol counts as
-200; lower is better. (3) distance travelled: the total distance the nozzle moves in mm, only for a protocol that
-finishes; lower is better. (4) protocol steps: the fraction of the seven steps done in order before any crash (pick
+200; lower is better. (3) experiments used: how many experiments the agent ran before handing in a protocol that
+finishes; a failed protocol counts as 21; lower is better. (4) protocol steps: the fraction of the seven steps done in order before any crash (pick
 a colony, dip it into the first tube, wash in ethanol, pick a different colony, dip it into the second tube, wash,
 end back at the start position); a colony is picked when the pin enters it 0.2 to 2 mm deep; higher is better.
 (5) crashed: one if the pin tip touched anything solid (the dish wall or floor, a tube, the rack, the ethanol box or

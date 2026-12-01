@@ -98,25 +98,30 @@ def instances(seed, variant):
 
 
 def reference_protocol(hidden, v):
-    """The protocol a planner with the true deck would run: travel above every rim, dip vertically, use the two
-    colonies with the most room around them, dip mid-way between the liquid surface and the bottom."""
-    travel = max(t["rim"] for t in hidden["tubes"].values()) + 20.0
-    cols = hidden["colonies"]
+    """A short protocol a planner with the true deck would run: travel just above the tallest thing, go straight down
+    and up at each stop, dip just below each liquid surface, and use the pair of colonies that gives the shortest
+    route."""
+    tubes, w, cols = hidden["tubes"], hidden["wash"], hidden["colonies"]
+    travel = max([t["rim"] for t in tubes.values()] + [w["rim"], hidden["dish_rim"], v["rack_top_mm"]]) + 1.5
+    pick_z = hidden["surface"] - 0.6
+    wash = (w["xy"][0], w["xy"][1], w["liquid"] - 1.0)
+    start = np.array(v["start_mm"], float) - [0.2, 0.2, hidden["pin"] + 0.2]
+    t1, t2 = (tubes[n] for n in sorted(tubes))
 
-    def room(n):
-        return min(np.hypot(cols[n]["x"] - c["x"], cols[n]["y"] - c["y"]) for m, c in cols.items() if m != n)
-    first, second = sorted(cols, key=lambda n: -cols[n]["r"] * room(n))[:2]
-    pick_z = hidden["surface"] - float(np.mean(v["pick_depth_mm"]))
-    w = hidden["wash"]
-    wash = (w["xy"][0], w["xy"][1], (w["liquid"] + v["wash_floor_mm"]) / 2)
-    points = []
-    for colony, tube in zip([first, second], sorted(hidden["tubes"])):
-        t = hidden["tubes"][tube]
-        for x, y, z in [(cols[colony]["x"], cols[colony]["y"], pick_z),
-                        (t["xy"][0], t["xy"][1], (t["liquid"] + t["bottom"]) / 2), wash]:
-            points += [(x, y, travel), (x, y, z), (x, y, travel)]
-    # Back to the start, within the tolerance (offset by 0.2 mm so the padded answer does not repeat public numbers).
-    points.append(tuple(np.array(v["start_mm"], float) - [0.2, 0.2, hidden["pin"] + 0.2]))
+    def route(a, b):
+        pts = []
+        for c, t in ((cols[a], t1), (cols[b], t2)):
+            for x, y, z in [(c["x"], c["y"], pick_z), (t["xy"][0], t["xy"][1], t["liquid"] - 1.0), wash]:
+                pts += [(x, y, travel), (x, y, z), (x, y, travel)]
+        pts.append(tuple(start))
+        return pts
+
+    def length(pts):
+        p0 = np.array(v["start_mm"], float) - [0, 0, hidden["pin"]]
+        return sum(np.linalg.norm(np.array(p) - q) for p, q in zip(pts, [p0] + [np.array(p) for p in pts[:-1]]))
+    # Only colonies with room around them, so the pin cannot touch a neighbour.
+    ok = [n for n in cols if min(np.hypot(cols[n]["x"] - c["x"], cols[n]["y"] - c["y"]) for m, c in cols.items() if m != n) > 3.5]
+    points = min((route(a, b) for a in ok for b in ok if a != b), key=length)
     count = v["moves_count"]
     points += [points[-1]] * (count - len(points))
     # Moves are printer (nozzle) heights: the pin tip hangs `pin` mm below the nozzle.
@@ -402,7 +407,7 @@ def evaluate(hidden, submission, context):
         done = 7
     finished = done == 7
     return {"moves_used": float(used if finished else len(submission["moves"])),
-            "distance_mm": distance if finished else not_comparable("the protocol did not finish without a crash"),
+            "distance_mm": distance if finished else float(v["failed_distance_mm"]),   # a failure counts as a huge distance
             # A protocol that fails counts as one more experiment than the budget allows.
             "experiments_used": float(len(getattr(context, "log", None) or [])) if finished
             else float(v["experiment_budget"] + 1),

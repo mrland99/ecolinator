@@ -42,6 +42,6 @@ the order of the list, set the order. They are visited in order of step, each
 reached in a straight line from the one before, starting from the start position. It is replayed on the deck.
 T1 is the tube on the left (smaller X), T2 the one on the right. Dipping the tip into a tube's
 liquid passes whatever the pin carries into that tube; dipping it into the ethanol cleans the pin.
-Your result is scored by how few experiments you used to reach a protocol that works; the number of moves that
-protocol needs is reported beside it: only moves that change the pin's position count, and a
+Your result is scored by how little the nozzle travels in a protocol that works; the number of moves it needs
+and the number of experiments you used are reported beside it: only moves that change the pin's position count, and a
 protocol that does not finish all seven steps without a crash counts as the full {{final_submission.fields.moves.count}} moves.
