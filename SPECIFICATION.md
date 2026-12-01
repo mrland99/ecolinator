@@ -6,8 +6,10 @@ Question: A colony-picking robot (a 3D printer with a floating pin attached belo
 from an agar plate into one culture tube, wash the pin in ethanol, pick a different colony into a second tube,
 wash again, and return to where it started. What is not given (heights_given: where the colonies are in mm; image_only: every
 position and height on the deck) the agent must work out from experiments, then hand in the robot's moves that
-carry out the protocol without crashing or mixing colonies. (drafted by the assistant,
-confirmed)
+carry out the protocol without crashing or mixing colonies. Why it matters: 3D printers are cheap and move with
+fine precision, so it is scientifically interesting to see whether they can be repurposed for lab automation such as
+colony picking, and whether an AI agent can learn to drive one safely from a few experiments. (drafted by the
+assistant, confirmed)
 Hints given to the agent: none (default)
 
 ## 2. What system will it investigate, and what stays hidden?
