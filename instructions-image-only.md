@@ -5,8 +5,7 @@ nozzle above the steel bed.
 On the bed sit an agar plate with bacterial colonies, two culture tubes with liquid standing upright in a rack at
 the back, and an open box of ethanol beside the rack. Your job is to hand in the robot's moves for this protocol:
 pick one colony, put it into the first tube (T1), wash the pin in the ethanol, pick a different colony, put it
-into the second tube (T2), wash the pin again, and return the nozzle to its start position. The protocol fails if the pin
-crashes; finding out what makes it crash is part of the task.
+into the second tube (T2), wash the pin again, and return the nozzle to its start position.
 
 What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `grid_x_mm`, `grid_y_mm`,
 `pin_length_mm`): the nozzle's start position, the grid lines printed flat on the smooth PEI print sheet (lines at
@@ -39,8 +38,7 @@ is (90, 90, 90).
 Your final answer is the protocol: a list of nozzle positions, each with a step number; the step numbers, not
 the order of the list, set the order. They are visited in order of step, each
 reached in a straight line from the one before, starting from the start position. It is replayed on the simulated deck.
-T1 is the tube on the left (smaller X), T2 the one on the right. Colonies are flat on the agar: a colony is
-picked when the pin tip enters it 0.2 to 2 mm below the agar surface. Dipping the tip into a tube's
+T1 is the tube on the left (smaller X), T2 the one on the right. Dipping the tip into a tube's
 liquid passes whatever the pin carries into that tube; dipping it into the ethanol cleans the pin.
 Your result is scored first by how few experiments you used to reach a protocol that works, then by how few
 moves that protocol needs: only moves that change the pin's position count, and a
