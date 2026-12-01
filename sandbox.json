@@ -255,7 +255,7 @@
         0,
         1
       ],
-      "meaning": "One if the pin tip touched anything solid (the dish wall or floor, a tube, the rack, the ethanol box or the bed), went more than 2 mm into the agar or was dragged sideways through it, otherwise zero."
+      "meaning": "One if the replay stopped early because the pin crashed, otherwise zero."
     },
     {
       "name": "tubes_pure",
@@ -264,7 +264,7 @@
         0,
         1
       ],
-      "meaning": "One if each tube received at most one colony and the two tubes share none, otherwise zero."
+      "meaning": "One if each tube received exactly the colony meant for it and nothing else, otherwise zero."
     }
   ],
   "variants": [
