@@ -1,0 +1,240 @@
+import numpy as np
+
+# A simulated colony picker: a 3D printer with a floating pin, a fixed camera looking straight down at an agar dish
+# between four flat bed markers, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
+# level that `instances` and `oracle` draw from is a hidden setting in private/variants.json, read through
+# `variant` and `context.variant`.
+
+IMAGE_W, IMAGE_H = 2000, 1600          # camera image size in pixels; (0, 0) is the top-left corner
+STEP_MM = 0.25                         # spacing of the points checked along each move of a submitted protocol
+
+
+def project(cam, x, y, z):
+    """Pixel position of the robot point (x, y, z) in mm, for a pinhole camera looking straight down.
+
+    A point closer to the camera looks farther from the image centre: the parallax that makes the raised agar
+    surface look bigger and shifted compared with the flat markers.
+    """
+    dx, dy = x - cam["cx"], y - cam["cy"]
+    c, s = np.cos(cam["turn"]), np.sin(cam["turn"])
+    rx, ry = c * dx - s * dy, s * dx + c * dy
+    scale = cam["focal"] / (cam["height"] - z)
+    return IMAGE_W / 2 + scale * rx, IMAGE_H / 2 - scale * ry
+
+
+def instances(seed, variant):
+    rng = np.random.default_rng(seed)
+
+    def jitter(p, size):
+        return (np.asarray(p, float) + rng.uniform(-1, 1, 2) * size).tolist()
+
+    nominal = np.mean(list(variant["markers"].values()), axis=0)      # the dish sits between the markers
+    dish = jitter(nominal, variant["dish_offset_mm"])
+    surface = float(rng.uniform(*variant["surface_mm"]))
+    height = float(rng.uniform(*variant["camera_height_mm"]))
+    cam = {"cx": float(nominal[0] + rng.uniform(-1, 1) * variant["camera_offset_mm"]),
+           "cy": float(nominal[1] + rng.uniform(-1, 1) * variant["camera_offset_mm"]),
+           "height": height,
+           "turn": float(np.radians(rng.uniform(-1, 1) * variant["camera_turn_deg"])),
+           "focal": float(height * rng.uniform(*variant["px_per_mm"]))}
+
+    names = variant["colonies"]
+    spread, gap = variant["colony_spread_mm"], variant["colony_gap_mm"]
+    centres = []
+    while len(centres) < len(names):
+        r, a = spread * np.sqrt(rng.uniform()), rng.uniform(0, 2 * np.pi)
+        p = np.array(dish) + r * np.array([np.cos(a), np.sin(a)])
+        if all(np.hypot(*(p - q)) >= gap for q in centres):
+            centres.append(p)
+    radii = rng.uniform(*variant["colony_radius_mm"], len(names))
+    colonies = {n: {"x": float(p[0]), "y": float(p[1]), "r": float(r)} for n, p, r in zip(names, centres, radii)}
+
+    rim = float(rng.uniform(*variant["tube_rim_mm"]))
+    tubes = {}
+    for name, p in variant["tubes"].items():
+        top = rim + float(rng.uniform(-1, 1) * variant["tube_rim_spread_mm"])
+        tubes[name] = {"xy": jitter(p, variant["tube_offset_mm"]), "rim": top,
+                       "liquid": top - float(rng.uniform(*variant["tube_liquid_below_rim_mm"])),
+                       "bottom": top - variant["tube_depth_mm"]}
+    box_rim = float(rng.uniform(*variant["wash_rim_mm"]))
+    wash = {"xy": jitter(variant["wash_box"], variant["wash_offset_mm"]), "rim": box_rim,
+            "liquid": box_rim - float(rng.uniform(*variant["wash_liquid_below_rim_mm"]))}
+
+    hidden = {"dish": dish, "surface": surface, "camera": cam, "colonies": colonies, "tubes": tubes, "wash": wash}
+    hidden["reference"] = {"moves": reference_protocol(hidden, variant)}
+    return {"public": {"colonies": names}, "hidden": hidden}
+
+
+def reference_protocol(hidden, v):
+    """The protocol a planner with the true deck would run: travel above every rim, dip vertically, use the two
+    colonies with the most room around them, dip mid-way between the liquid surface and the bottom."""
+    travel = max(t["rim"] for t in hidden["tubes"].values()) + 20.0
+    cols = hidden["colonies"]
+
+    def room(n):
+        return min(np.hypot(cols[n]["x"] - c["x"], cols[n]["y"] - c["y"]) for m, c in cols.items() if m != n)
+    first, second = sorted(cols, key=lambda n: -cols[n]["r"] * room(n))[:2]
+    pick_z = hidden["surface"] - float(np.mean(v["pick_depth_mm"]))
+    w = hidden["wash"]
+    wash = (w["xy"][0], w["xy"][1], (w["liquid"] + v["wash_floor_mm"]) / 2)
+    points = []
+    for colony, tube in zip([first, second], sorted(hidden["tubes"])):
+        t = hidden["tubes"][tube]
+        for x, y, z in [(cols[colony]["x"], cols[colony]["y"], pick_z),
+                        (t["xy"][0], t["xy"][1], (t["liquid"] + t["bottom"]) / 2), wash]:
+            points += [(x, y, travel), (x, y, z), (x, y, travel)]
+    count = v["moves_count"]
+    points += [points[-1]] * (count - len(points))
+    return [{"step": k + 1, "x": float(x), "y": float(y), "z": float(z)} for k, (x, y, z) in enumerate(points)]
+
+
+# --- The deck as solids and liquids -------------------------------------------------------------------------------
+
+def floor_at(hidden, v, x, y):
+    """The height of the first solid the pin meets when lowered at (x, y), and what it is."""
+    for name, t in hidden["tubes"].items():
+        d = np.hypot(x - t["xy"][0], y - t["xy"][1])
+        if d < v["tube_inner_radius_mm"]:
+            return t["bottom"], f"inside {name}"
+        if d <= v["tube_outer_radius_mm"]:
+            return t["rim"], f"rim of {name}"
+    rx0, ry0, rx1, ry1 = v["rack"]
+    if rx0 <= x <= rx1 and ry0 <= y <= ry1:
+        return v["rack_top_mm"], "rack"
+    w = hidden["wash"]
+    hx, hy = v["wash_half_size_mm"]
+    dx, dy = abs(x - w["xy"][0]), abs(y - w["xy"][1])
+    if dx <= hx and dy <= hy:
+        wall = v["wash_wall_mm"]
+        return (w["rim"], "wash box wall") if (dx > hx - wall or dy > hy - wall) else (v["wash_floor_mm"], "wash box")
+    if np.hypot(x - hidden["dish"][0], y - hidden["dish"][1]) <= v["dish_radius_mm"]:
+        return hidden["surface"], "agar"
+    return 0.0, "bed"
+
+
+def liquid_at(hidden, v, x, y):
+    """The liquid surface height at (x, y), and which liquid, or (None, None)."""
+    for name, t in hidden["tubes"].items():
+        if np.hypot(x - t["xy"][0], y - t["xy"][1]) < v["tube_inner_radius_mm"]:
+            return t["liquid"], name
+    w = hidden["wash"]
+    hx, hy = v["wash_half_size_mm"]
+    wall = v["wash_wall_mm"]
+    if abs(x - w["xy"][0]) < hx - wall and abs(y - w["xy"][1]) < hy - wall:
+        return w["liquid"], "wash"
+    return None, None
+
+
+# --- One experiment -----------------------------------------------------------------------------------------------
+
+def oracle(request, hidden, context):
+    v, cam = context.variant, hidden["camera"]
+    rng = context.rng()
+    noise = v["pixel_noise"]
+    x, y, z = request["x"], request["y"], request["z"]
+
+    def px(px_x, px_y, px_z):
+        u, w = project(cam, px_x, px_y, px_z)
+        return [round(float(u + rng.normal(0, noise)), 1), round(float(w + rng.normal(0, noise)), 1)]
+
+    floor, _ = floor_at(hidden, v, x, y)
+    touched = z <= floor
+    z_tip = floor if touched else z
+    level, _ = liquid_at(hidden, v, x, y)
+    wet = level is not None and z_tip < level
+
+    tip = px(x, y, z_tip)
+    in_view = 0 <= tip[0] <= IMAGE_W and 0 <= tip[1] <= IMAGE_H
+    markers = {m: px(p[0], p[1], 0.0) for m, p in v["markers"].items()}
+    colonies = {}
+    scale = cam["focal"] / (cam["height"] - hidden["surface"])
+    for name, c in hidden["colonies"].items():
+        u, w = px(c["x"], c["y"], hidden["surface"])
+        colonies[name] = {"u": u, "v": w, "diameter": round(float(2 * c["r"] * scale + rng.normal(0, noise)), 1)}
+
+    def height(h):
+        return round(float(h + rng.normal(0, v["height_noise_mm"])), 2)
+
+    return {"pin_stopped_at": height(z_tip) if touched else None,
+            "liquid_at": height(level) if wet else None,
+            "pin_tip_px": tip if in_view else None,
+            "markers_px": markers, "colonies_px": colonies}
+
+
+# --- Scoring a protocol -------------------------------------------------------------------------------------------
+
+def run_protocol(hidden, v, moves):
+    """Replay the moves in straight lines from the start position.
+
+    Returns the events in order (a colony picked, a tube dipped into, a wash) and, if the pin crashed, why.
+    """
+    pos = np.array(v["start"], float)
+    events, in_liquid, entry, picked_here = [], None, None, set()
+    for k, m in enumerate(sorted(moves, key=lambda m: m.get("step", 0))):
+        target = np.array([m["x"], m["y"], m["z"]], float)
+        n = max(1, int(np.ceil(np.linalg.norm(target - pos) / STEP_MM)))
+        for i in range(1, n + 1):
+            x, y, z = pos + (target - pos) * i / n
+            floor, what = floor_at(hidden, v, x, y)
+            if what == "agar" and z < floor:
+                if z < floor - v["agar_max_depth_mm"]:
+                    return events, f"move {k + 1}: the pin hit the dish floor"
+                if entry is None:
+                    entry, picked_here = (x, y), set()
+                elif np.hypot(x - entry[0], y - entry[1]) > v["agar_drag_mm"]:
+                    return events, f"move {k + 1}: the pin was dragged through the agar"
+                if z <= floor - v["pick_depth_mm"][0]:
+                    for name, c in hidden["colonies"].items():
+                        if name not in picked_here and np.hypot(x - c["x"], y - c["y"]) <= c["r"]:
+                            picked_here.add(name)
+                            events.append(("pick", name))
+                continue
+            entry = None
+            if z < floor - 1e-9:
+                return events, f"move {k + 1}: the pin hit the {what}"
+            level, liquid = liquid_at(hidden, v, x, y)
+            if level is not None and z < level:
+                if in_liquid != liquid:
+                    in_liquid = liquid
+                    events.append(("wash", None) if liquid == "wash" else ("dip", liquid))
+            else:
+                in_liquid = None
+        pos = target
+    return events, None
+
+
+def milestones(events, tube_names):
+    """Count the steps of pick, tube, wash, pick another, other tube, wash, reached in that order."""
+    first, second = tube_names
+    done, picked, pin = 0, None, set()
+    tubes = {first: set(), second: set()}
+    for kind, what in events:
+        if kind == "pick":
+            pin.add(what)
+        elif kind == "wash":
+            pin = set()
+        elif kind == "dip":
+            tubes[what] |= pin
+            pin |= tubes[what]
+        # The protocol advances only on the step it expects next.
+        if done == 0 and kind == "pick" and len(pin) == 1:
+            done, picked = 1, what
+        elif done == 1 and kind == "dip" and what == first and tubes[first] == {picked}:
+            done = 2
+        elif done == 2 and kind == "wash":
+            done = 3
+        elif done == 3 and kind == "pick" and len(pin) == 1 and what != picked:
+            done, picked = 4, what
+        elif done == 4 and kind == "dip" and what == second and tubes[second] == {picked}:
+            done = 5
+        elif done == 5 and kind == "wash":
+            done = 6
+    pure = all(len(s) <= 1 for s in tubes.values()) and not (tubes[first] & tubes[second])
+    return done, pure
+
+
+def evaluate(hidden, submission, context):
+    v = context.variant
+    events, crash = run_protocol(hidden, v, submission["moves"])
+    done, pure = milestones(events, sorted(hidden["tubes"]))
+    return {"protocol_steps": done / 6, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}

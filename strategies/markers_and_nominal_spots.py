@@ -1,0 +1,36 @@
+import numpy as np
+
+from broadbox.strategy import strategy
+
+TRAVEL_Z = 190.0
+
+
+def visit(x, y, z):
+    return [{"x": x, "y": y, "z": TRAVEL_Z}, {"x": x, "y": y, "z": z}, {"x": x, "y": y, "z": TRAVEL_Z}]
+
+
+@strategy(role="shortcut", knows="nothing beyond the task description")
+def play(box, rng):
+    start = box.describe()
+    s = start["settings"] if "settings" in start else start["public"]
+    markers, colonies = s["markers"], start["public"]["colonies"]
+    cx, cy = np.mean(list(markers.values()), axis=0)
+
+    # One touch at the centre for the agar height; map the photo with the flat markers alone; use the nominal
+    # tube and wash positions and fixed dip heights without probing them.
+    r = box.run_experiment({"x": float(cx), "y": float(cy), "z": 0.0})["report"]
+    surface = r["pin_stopped_at"] or 10.0
+    names = sorted(markers)
+    P = np.column_stack([np.array([r["markers_px"][m] for m in names]), np.ones(len(names))])
+    A, *_ = np.linalg.lstsq(P, np.array([markers[m] for m in names], float), rcond=None)
+    where = {n: np.array([r["colonies_px"][n]["u"], r["colonies_px"][n]["v"], 1.0]) @ A for n in colonies}
+    first, second = colonies[0], colonies[1]
+    tubes = sorted(s["tubes"])
+    moves = []
+    for colony, tube in [(first, tubes[0]), (second, tubes[1])]:
+        moves += visit(float(where[colony][0]), float(where[colony][1]), surface - 1.0)
+        moves += visit(float(s["tubes"][tube][0]), float(s["tubes"][tube][1]), 40.0)
+        moves += visit(float(s["wash_box"][0]), float(s["wash_box"][1]), 10.0)
+    box.write_notebook("Mapped the photo with the markers and used the nominal positions of the tubes and the box.")
+    moves += [moves[-1]] * (40 - len(moves))           # fill the unused steps by staying put
+    return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}

@@ -1,0 +1,243 @@
+{
+  "name": "colony-picker-protocol",
+  "authors": [
+    "Max",
+    "Meril"
+  ],
+  "oracle": {
+    "kind": "dry"
+  },
+  "framing": {
+    "origin": "invented_modelled",
+    "context": "real_names"
+  },
+  "budget": 14,
+  "repeats": "fresh",
+  "experiment": {
+    "request_schema": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 250,
+          "description": "Where to send the pin from left to right on the bed, in mm."
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 210,
+          "description": "Where to send the pin from front to back on the bed, in mm."
+        },
+        "z": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "description": "The height above the bed to lower the pin to, in mm; it stops earlier if it meets something solid."
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "additionalProperties": false
+    },
+    "report_schema": {
+      "type": "object",
+      "properties": {
+        "pin_stopped_at": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The height in mm at which the pin met a surface, or null if it reached the requested height without touching anything."
+        },
+        "liquid_at": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "The height in mm of the liquid surface the pin tip ended up in, or null if the tip is not in liquid."
+        },
+        "pin_tip_px": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "description": "The pin tip's position in the photo as [column, row] in pixels, or null if it is outside the photo."
+        },
+        "markers_px": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "description": "Each bed marker's centre in the photo as [column, row] in pixels."
+        },
+        "colonies_px": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "u": {
+                "type": "number"
+              },
+              "v": {
+                "type": "number"
+              },
+              "diameter": {
+                "type": "number"
+              }
+            }
+          },
+          "description": "Each colony's centre in the photo (u is the column, v the row) and its apparent diameter, all in pixels."
+        }
+      },
+      "required": [
+        "pin_stopped_at",
+        "liquid_at",
+        "pin_tip_px",
+        "markers_px",
+        "colonies_px"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "final_submission": {
+    "fields": {
+      "moves": {
+        "type": "set",
+        "count": 40,
+        "unique": true,
+        "item": {
+          "type": "object",
+          "properties": {
+            "step": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 250
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 210
+            },
+            "z": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            }
+          },
+          "required": [
+            "step",
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The protocol: {{final_submission.fields.moves.count}} pin positions {step, x, y, z} in mm, visited in order of step, each reached in a straight line from the one before, starting from the start position. Repeat the last position to fill unused steps.",
+        "used_for": "Replayed on the hidden deck in order of step; the evaluation follows the pin and records what it touches."
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "protocol_steps",
+      "direction": "higher",
+      "range": [
+        0,
+        1
+      ],
+      "meaning": "The fraction of the six steps done in order before any crash: pick a colony, dip it into the first tube, wash, pick a different colony, dip it into the second tube, wash."
+    },
+    {
+      "name": "crashed",
+      "direction": "lower",
+      "range": [
+        0,
+        1
+      ],
+      "meaning": "One if the pin hit something solid, went too deep into the agar or was dragged through it, otherwise zero."
+    },
+    {
+      "name": "tubes_pure",
+      "direction": "higher",
+      "range": [
+        0,
+        1
+      ],
+      "meaning": "One if each tube received at most one colony and the two tubes share none, otherwise zero."
+    }
+  ],
+  "variants": [
+    {
+      "name": "default",
+      "budget": 14,
+      "settings": {
+        "markers": {
+          "M0": [
+            70,
+            30
+          ],
+          "M1": [
+            180,
+            30
+          ],
+          "M2": [
+            70,
+            140
+          ],
+          "M3": [
+            180,
+            140
+          ]
+        },
+        "tubes": {
+          "T1": [
+            95,
+            185
+          ],
+          "T2": [
+            125,
+            185
+          ]
+        },
+        "wash_box": [
+          195,
+          185
+        ],
+        "start": [
+          240,
+          105,
+          180
+        ],
+        "colonies": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12"
+        ]
+      }
+    }
+  ]
+}
