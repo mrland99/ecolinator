@@ -125,7 +125,7 @@ def floor_at(hidden, v, x, y):
     for name, t in hidden["tubes"].items():
         d = np.hypot(x - t["xy"][0], y - t["xy"][1])
         if d < v["tube_inner_radius_mm"]:
-            return t["bottom"], f"inside {name}"
+            return t["bottom"], f"bottom of {name}"
         if d <= v["tube_outer_radius_mm"]:
             return t["rim"], f"rim of {name}"
     rx0, ry0, rx1, ry1 = v["rack"]

@@ -14,10 +14,12 @@ def play(box, rng):
     start = box.describe()
     s = start["settings"] if "settings" in start else start["public"]
     markers, colonies = s["markers_mm"], start["public"]["colonies"]
+    pin = start["public"]["pin_length_mm"]
     cx, cy = np.mean(list(markers.values()), axis=0)
 
     # One touch at the centre for the agar height; map the photo with the flat markers alone; use the nominal
-    # tube and wash positions and fixed dip heights without probing them.
+    # tube and wash positions without probing them, dipping the pin tip to typical depths (50 mm up in a tube,
+    # 15 mm up in the box).
     r = box.run_experiment({"x": float(cx), "y": float(cy), "z": 0.0})["report"]
     surface = r["pin_stopped_at"] or 10.0
     names = sorted(markers)
@@ -29,8 +31,8 @@ def play(box, rng):
     moves = []
     for colony, tube in [(first, tubes[0]), (second, tubes[1])]:
         moves += visit(float(where[colony][0]), float(where[colony][1]), surface - 1.0)
-        moves += visit(float(s["tubes_nominal_mm"][tube][0]), float(s["tubes_nominal_mm"][tube][1]), 40.0)
-        moves += visit(float(s["wash_box_nominal_mm"][0]), float(s["wash_box_nominal_mm"][1]), 10.0)
+        moves += visit(float(s["tubes_nominal_mm"][tube][0]), float(s["tubes_nominal_mm"][tube][1]), pin + 50.0)
+        moves += visit(float(s["wash_box_nominal_mm"][0]), float(s["wash_box_nominal_mm"][1]), pin + 15.0)
     box.write_notebook("Mapped the photo with the markers and used the nominal positions of the tubes and the box.")
     sx, sy, sz = s["start_mm"]
     moves.append({"x": float(sx), "y": float(sy), "z": float(sz)})   # end where the nozzle started
