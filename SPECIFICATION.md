@@ -59,7 +59,7 @@ no charge. (drafted by the assistant, confirmed)
 Example (invented numbers; only the form matters) (image_only): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; top picture top.png; front picture side.png |
 Example (invented numbers; only the form matters) (heights_given): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; grid crossing (50, 5) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
 Results before the final answer: yes, after each experiment (default)
-Budget: 14
+Budget: 10
 
 ## 4. What should it submit?
 Final submission: the protocol, a list of 200 numbered pin positions (X 0 to 250, Y 0 to 210, Z 0 to 200 mm)

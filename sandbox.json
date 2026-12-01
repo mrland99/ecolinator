@@ -11,7 +11,7 @@
     "origin": "invented_modelled",
     "context": "real_names"
   },
-  "budget": 14,
+  "budget": 10,
   "repeats": "fresh",
   "experiment": {
     "request_schema": {
@@ -218,7 +218,7 @@
   "variants": [
     {
       "name": "image_only",
-      "budget": 14,
+      "budget": 10,
       "settings": {
         "start_mm": [
           240,
@@ -261,7 +261,7 @@
     },
     {
       "name": "heights_given",
-      "budget": 14,
+      "budget": 10,
       "settings": {
         "start_mm": [
           240,
