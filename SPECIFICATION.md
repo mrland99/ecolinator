@@ -47,7 +47,7 @@ which the pin stopped (or none if it reached Z in the air), the level of the liq
 the photo positions in pixels of the grid-line crossings it can see (each with its bed position), of every colony (with its apparent diameter) and of the pin
 tip. Test touches are gentle and never count as crashes or picks. A point outside the robot's range is refused at
 no charge. (drafted by the assistant, confirmed)
-Example (invented numbers; only the form matters): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; grid crossing (50, 0) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
+Example (invented numbers; only the form matters): | pin to X 120, Y 80, lowered to Z 0 | stopped at Z 39.8; no liquid; grid crossing (50, 5) at pixel (312, 1204), ...; colony C01 at pixel (871, 640), diameter 21 px, ...; pin tip at pixel (902, 655) |
 Results before the final answer: yes, after each experiment (default)
 Budget: 14
 
