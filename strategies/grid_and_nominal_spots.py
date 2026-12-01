@@ -15,20 +15,19 @@ def play(box, rng):
     s = start["settings"] if "settings" in start else start["public"]
     colonies = start["public"]["colonies"]
     pin = start["public"]["pin_length_mm"]
-    cx, cy = s["dish_nominal_mm"]
-
     if s.get("image_only"):
-        # Ignore the images: pick at the dish's nominal centre and dip at the nominal spots, at typical heights.
+        # Ignore the images: guess a typical layout (plate mid-front, tubes and box at the back) and typical heights.
         sx, sy, sz = s["start_mm"]
         moves = []
-        for tube in sorted(s["tubes_nominal_mm"]):
-            moves += visit(float(cx), float(cy), pin + 9.0)
-            moves += visit(float(s["tubes_nominal_mm"][tube][0]), float(s["tubes_nominal_mm"][tube][1]), pin + 50.0)
-            moves += visit(float(s["wash_box_nominal_mm"][0]), float(s["wash_box_nominal_mm"][1]), pin + 15.0)
+        for tx in (95.0, 125.0):
+            moves += visit(125.0, 85.0, pin + 9.0)
+            moves += visit(tx, 185.0, pin + 50.0)
+            moves += visit(195.0, 185.0, pin + 15.0)
         moves.append({"x": float(sx), "y": float(sy), "z": float(sz)})
         moves += [moves[-1]] * (200 - len(moves))
-        box.write_notebook("Ignored the images and used nominal positions and typical heights.")
+        box.write_notebook("Ignored the images and guessed a typical layout and typical heights.")
         return {"moves": [dict(m, step=k + 1) for k, m in enumerate(moves)]}
+    cx, cy = s["dish_nominal_mm"]
     # One touch at the centre for the agar height; map the photo with the flat bed grid alone; use the nominal
     # tube and wash positions without probing them, dipping the pin tip to typical depths (50 mm up in a tube,
     # 15 mm up in the box).

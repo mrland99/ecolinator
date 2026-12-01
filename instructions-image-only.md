@@ -9,11 +9,9 @@ into the second tube (T2), wash the pin again, and return the nozzle to its star
 agar to the dish floor or dragged sideways through the agar, and must not carry one colony into the other tube.
 
 What you know from the start (the describe tool lists the numbers, in mm: `start_mm`, `grid_x_mm`, `grid_y_mm`,
-`dish_nominal_mm`, `tubes_nominal_mm`, `wash_box_nominal_mm`, `pin_length_mm`): the nozzle's start position, the grid
-lines printed flat on the smooth PEI print sheet (lines at X = `grid_x_mm` and Y = `grid_y_mm`), where the plate is
-meant to sit, the nominal positions of the two tube openings and of the middle of the ethanol box (the true ones may
-be off by several mm), and the pin's length. You are not told any height (agar, dish, tubes, rack, box, liquids),
-the true positions of the dish, tubes and box, or where any colony is: you read them from images.
+`pin_length_mm`): the nozzle's start position, the grid lines printed flat on the smooth PEI print sheet (lines at
+X = `grid_x_mm` and Y = `grid_y_mm`), and the pin's length. You are told nothing else about the deck: where the
+dish, the colonies, the tubes and the ethanol box are, and every height, you read from the pictures.
 
 The pin is attached below the nozzle: its tip hangs `pin_length_mm` below the nozzle. Every Z you send and every Z
 the robot reports is printer Z, the height of the nozzle; the pin tip is lower by the pin length.
