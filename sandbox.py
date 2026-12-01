@@ -1,5 +1,7 @@
 import numpy as np
 
+from broadbox import not_comparable
+
 # A simulated colony picker: a 3D printer with a floating pin, a fixed camera looking straight down at an agar dish
 # between four flat bed markers, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
 # level that `instances` and `oracle` draw from is a hidden setting in private/variants.json, read through
@@ -265,12 +267,15 @@ def evaluate(hidden, submission, context):
     events, crash = run_protocol(hidden, v, submission["moves"])
     done, pure = milestones(events, sorted(hidden["tubes"]))
     # Moves that change the pin's position; repeated positions (used to fill unused steps) are free.
-    pos, used = np.array(v["start"], float), 0
+    pos, used, distance = np.array(v["start"], float), 0, 0.0
     for m in sorted(submission["moves"], key=lambda m: m.get("step", 0)):
         target = np.array([m["x"], m["y"], m["z"]], float)
-        if np.linalg.norm(target - pos) > 1e-6:
+        step = float(np.linalg.norm(target - pos))
+        if step > 1e-6:
             used += 1
+            distance += step
         pos = target
     finished = done == 6 and not crash
     return {"moves_used": float(used if finished else len(submission["moves"])),
+            "distance_mm": distance if finished else not_comparable("the protocol did not finish without a crash"),
             "protocol_steps": done / 6, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}

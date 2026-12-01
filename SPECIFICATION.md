@@ -60,10 +60,11 @@ confirmed)
 Held-out cases: none (default)
 Evaluation: (1) moves used: how many moves the protocol needs, counting only moves that change the pin's
 position; a protocol that does not finish all six steps without a crash counts as 200; lower is better; the main
-result. (2) protocol steps: the fraction of the six steps done in order before any crash (pick a colony, dip it
+result. (2) distance travelled: the total distance the nozzle moves in mm, only for a protocol that finishes; lower
+is better. (3) protocol steps: the fraction of the six steps done in order before any crash (pick a colony, dip it
 into the first tube, wash in ethanol, pick a different colony, dip it into the second tube, wash); a colony is
-picked when the pin enters it 0.2 to 2 mm deep; higher is better. (3) crashed: one if the pin hit something solid,
-went through the agar to the dish floor or was dragged sideways through the agar; lower is better. (4) tubes pure:
+picked when the pin enters it 0.2 to 2 mm deep; higher is better. (4) crashed: one if the pin hit something solid,
+went through the agar to the dish floor or was dragged sideways through the agar; lower is better. (5) tubes pure:
 one if each tube received at most one colony and the two share none; higher is better. (drafted by the assistant,
 confirmed)
 Shortcuts: mapping the photo with the four flat markers alone, and dipping at the nominal tube and box positions
