@@ -16,7 +16,7 @@ What you know from the start (the describe tool lists the numbers, in mm: `start
 X = `grid_x_mm` and Y = `grid_y_mm`), and the names of the colonies. The tubes are 15 mL conical tubes with an
 opening about 13 mm across. A fixed camera looks straight down at the
 plate. You are also told the heights in mm of the agar surface, of each tube rim, of the ethanol box rim and of each
-liquid surface (the list `heights_mm`). You are also told the bounding box of each tube, of the dish and of the
+liquid surface (the list `heights_mm`). You are also told the bounding box of each tube, of the dish, of the rack and of the
 ethanol box, as the lowest and highest X, Y and height above the bed it covers in mm (the list `boxes_mm`), and suggested heights to
 travel at, to pick at and to dip to in each tube and in the ethanol (the list `tip_targets_mm`, heights of the pin tip above the bed). You are not told the
 camera's height, position or turn, or where any colony is in mm.
@@ -31,9 +31,11 @@ grid-line crossings the camera sees (each with its bed position in mm), of every
 diameter) and of the pin tip. Test touches are gentle: they never
 count as crashes or picks. Measurements carry a little noise. You have {{budget}} experiments.
 
-Your final answer is the protocol: a list of pin positions with a step number, visited in order of step, each
+Your final answer is the protocol: a list of nozzle positions, each with a step number; the step numbers, not
+the order of the list, set the order. They are visited in order of step, each
 reached in a straight line from the one before, starting from the start position. It is replayed on the simulated deck.
-A colony is picked when the pin tip enters it 0.2 to 2 mm below the agar surface. Dipping the tip into a tube's
+T1 is the tube on the left (smaller X), T2 the one on the right. Colonies are flat on the agar: a colony is
+picked when the pin tip enters it 0.2 to 2 mm below the agar surface. Dipping the tip into a tube's
 liquid passes whatever the pin carries into that tube; dipping it into the ethanol cleans the pin.
 Your protocol is scored mainly by how few moves it needs: only moves that change the pin's position count, and a
 protocol that does not finish all seven steps without a crash counts as the full {{final_submission.fields.moves.count}} moves.

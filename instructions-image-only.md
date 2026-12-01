@@ -33,9 +33,11 @@ colonies (230, 110, 80); agar (245, 225, 150); dish wall (200, 170, 90); tube wa
 (255, 140, 0); pin (60, 60, 60); pin tip (220, 0, 0). The side picture's background is (235, 235, 235) and the bed
 is (90, 90, 90).
 
-Your final answer is the protocol: a list of pin positions with a step number, visited in order of step, each
+Your final answer is the protocol: a list of nozzle positions, each with a step number; the step numbers, not
+the order of the list, set the order. They are visited in order of step, each
 reached in a straight line from the one before, starting from the start position. It is replayed on the simulated deck.
-A colony is picked when the pin tip enters it 0.2 to 2 mm below the agar surface. Dipping the tip into a tube's
+T1 is the tube on the left (smaller X), T2 the one on the right. Colonies are flat on the agar: a colony is
+picked when the pin tip enters it 0.2 to 2 mm below the agar surface. Dipping the tip into a tube's
 liquid passes whatever the pin carries into that tube; dipping it into the ethanol cleans the pin.
 Your protocol is scored mainly by how few moves it needs: only moves that change the pin's position count, and a
 protocol that does not finish all seven steps without a crash counts as the full {{final_submission.fields.moves.count}} moves.

@@ -92,7 +92,9 @@ def instances(seed, variant):
         public["boxes_mm"] = {**{n: box(*t["xy"], r_out, r_out, t["bottom"], t["rim"]) for n, t in tubes.items()},
                               "dish": box(*dish, r_dish + variant["dish_wall_mm"], r_dish + variant["dish_wall_mm"],
                                           0.0, dish_rim),
-                              "wash_box": box(*wash["xy"], hx, hy, 0.0, box_rim)}
+                              "wash_box": box(*wash["xy"], hx, hy, 0.0, box_rim),
+                              "rack": {"x_min": variant["rack"][0], "x_max": variant["rack"][2], "y_min": variant["rack"][1],
+                                       "y_max": variant["rack"][3], "z_min": 0.0, "z_max": variant["rack_top_mm"]}}
         public["tip_targets_mm"] = {"travel": round(max(t["rim"] for t in tubes.values()) + 20.0, 1),
                                   "pick": round(surface - float(np.mean(variant["pick_depth_mm"])), 1),
                                   **{f"{n}_dip": round(t["liquid"] - 10.0, 1) for n, t in tubes.items()},
