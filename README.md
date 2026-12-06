@@ -77,9 +77,6 @@ crash. The shortest travelled 967 mm, against 1,475 mm for our first reference p
 
 <img src="src/media/overnight_runs.png" width="900" alt="Grid of experiments per AI agent run in both versions, with the distance each protocol travelled">
 
-On day two the team extended it with a nozzle-mounted camera, a step verifier and scored AI-agent trials, mostly
-built by Talha, on [this branch](https://github.com/mrland99/broadbox-starter/tree/talha/nozzle-camera).
-
 ## A real run
 
 This follows one run on the real printer, from photos to cultured tubes.
