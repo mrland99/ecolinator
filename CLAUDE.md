@@ -32,5 +32,7 @@ constants at the top of `printer.py`; update them there, not in callers.
 ## Layout
 - `ecolinator/printer.py`: the only module that talks to the printer.
   Run `python -m ecolinator.printer` to wait for the LCD prompt, home and park.
+- `sandbox/`: the BroadBox simulation sandbox (simulator, spec, strategies).
+  Its hidden-world settings (`private/variants.json`) are never committed.
 - `docs/colony-picker-plan.pdf`: the hackathon plan (deck layout, Z
   calibration, ArUco marker calibration, pin head).

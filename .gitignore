@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+
+# Sandbox files that must stay private or local
+sandbox/private/
+sandbox/local/
+sandbox/runs/
+sandbox/.broadbox/
+*.tar.gz
