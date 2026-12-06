@@ -30,10 +30,6 @@ Every motion command goes through a single module, `src/ecolinator/printer.py`, 
 - **One serial connection per session.** Opening the port reboots the printer's board and loses homing, so the
   driver keeps a single connection open.
 
-The original pre-hackathon plan (deck layout, Z calibration and pin head designs) is in
-[`docs/colony-picker-plan.pdf`](docs/colony-picker-plan.pdf). The build changed along the way: culture tubes replaced
-the 96-well plate, and the bed's printed grid and pin dimples replaced the ArUco markers.
-
 ## A real run
 
 This follows one run on the real printer, from photos to cultured tubes.
@@ -92,8 +88,7 @@ planned with the true deck. The baseline agent finishes 14 of 20 image-only demo
 ones.
 
 The decks in this repo come from public demo settings (`src/ecolinator/sim/demo_deck.json`). The settings used to
-score agents at the hackathon are kept private, so the benchmark stays fair. The full design is in
-[`docs/SPECIFICATION.md`](docs/SPECIFICATION.md). The simulator began as a
+score agents at the hackathon are kept private, so the benchmark stays fair. The simulator began as a
 [BroadBox](https://github.com/BroadSandbox/broadbox-starter) science sandbox, and the git history keeps that
 version.
 
@@ -111,7 +106,6 @@ src/ecolinator/sim/baselines.py baseline agents
 src/ecolinator/sim/render.py    deck plots and GIFs
 src/scripts/                    command-line entry points
 src/media/                      README figures and GIFs
-docs/                           design spec and original hardware plan
 CLAUDE.md                       motion-safety rules for AI coding agents working on the printer
 ```
 

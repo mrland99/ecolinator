@@ -37,5 +37,4 @@ constants at the top of `printer.py`; update them there, not in callers.
 - `demo.ipynb`: walkthrough of the simulator. Re-run it with
   `jupyter nbconvert --to notebook --execute --inplace demo.ipynb` after changing the simulator.
 - `src/scripts/`: command-line entry points.
-- `docs/SPECIFICATION.md`: the simulator's design. `docs/colony-picker-plan.pdf`:
-  the original pre-hackathon plan, partly superseded. `src/media/`: README figures.
+- `src/media/`: README figures.
