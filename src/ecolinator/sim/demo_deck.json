@@ -1,0 +1,164 @@
+{
+ "_about": "A public demo deck for the colony-picker simulator. Ranges are realistic but differ from the hidden decks used to score agents. All lengths in mm.",
+ "agent_settings": [
+  "start_mm",
+  "grid_x_mm",
+  "grid_y_mm",
+  "colonies",
+  "image_only",
+  "heights_given"
+ ],
+ "common": {
+  "start_mm": [
+   240,
+   105,
+   180
+  ],
+  "grid_x_mm": [
+   0,
+   50,
+   100,
+   150,
+   200,
+   250
+  ],
+  "grid_y_mm": [
+   5,
+   55,
+   105,
+   155,
+   205
+  ],
+  "colonies": [
+   "C01",
+   "C02",
+   "C03",
+   "C04",
+   "C05",
+   "C06",
+   "C07",
+   "C08",
+   "C09",
+   "C10",
+   "C11",
+   "C12"
+  ],
+  "experiment_budget": 20,
+  "experiment_max_moves": 40,
+  "moves_count": 200,
+  "bed_mm": [
+   250,
+   210,
+   200
+  ],
+  "failed_distance_mm": 100000,
+  "dish_nominal_mm": [
+   125,
+   85
+  ],
+  "dish_offset_mm": 5,
+  "dish_radius_mm": 43,
+  "dish_wall_mm": 1.0,
+  "dish_rim_above_agar_mm": [
+   3.5,
+   5.5
+  ],
+  "surface_mm": [
+   8,
+   14
+  ],
+  "camera_height_mm": [
+   90,
+   115
+  ],
+  "camera_offset_mm": 6,
+  "camera_turn_deg": 3,
+  "px_per_mm": [
+   8.5,
+   9.5
+  ],
+  "pixel_noise": 0.5,
+  "colony_spread_mm": 32,
+  "colony_gap_mm": 5,
+  "colony_radius_mm": [
+   0.7,
+   1.4
+  ],
+  "pick_depth_mm": [
+   0.2,
+   2.0
+  ],
+  "agar_max_depth_mm": 2.0,
+  "agar_drag_mm": 0.5,
+  "tubes_nominal_mm": {
+   "T1": [
+    95,
+    185
+   ],
+   "T2": [
+    125,
+    185
+   ]
+  },
+  "tube_offset_mm": 5,
+  "tube_rim_mm": [
+   100,
+   112
+  ],
+  "tube_rim_spread_mm": 1,
+  "tube_liquid_below_rim_mm": [
+   18,
+   28
+  ],
+  "tube_depth_mm": 100,
+  "tube_inner_radius_mm": 6.5,
+  "tube_outer_radius_mm": 7.5,
+  "rack": [
+   75,
+   172,
+   145,
+   198
+  ],
+  "rack_top_mm": 60,
+  "wash_box_nominal_mm": [
+   195,
+   185
+  ],
+  "wash_offset_mm": 3,
+  "wash_rim_mm": [
+   38,
+   48
+  ],
+  "wash_liquid_below_rim_mm": [
+   9,
+   14
+  ],
+  "wash_half_size_mm": [
+   25,
+   15
+  ],
+  "wash_wall_mm": 2,
+  "wash_floor_mm": 3,
+  "pin_length_mm": [
+   22,
+   36
+  ],
+  "height_noise_mm": 0.05,
+  "park_tolerance_mm": 0.5
+ },
+ "versions": {
+  "image_only": {
+   "image_only": true,
+   "heights_given": false,
+   "view_px_per_mm": [
+    3.6,
+    4.4
+   ],
+   "view_offset_px": 40
+  },
+  "heights_given": {
+   "image_only": false,
+   "heights_given": true
+  }
+ }
+}

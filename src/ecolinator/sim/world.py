@@ -1,13 +1,12 @@
+"""The simulated colony picker: deck generation, physics, cameras and scoring.
+
+A 3D printer with a pin below its nozzle, a fixed camera looking straight down at an agar dish on a smooth PEI print
+sheet with printed grid lines, a rack holding two culture tubes, and an ethanol wash box. Every range and noise level
+that `instances` and `oracle` draw from comes from a deck settings dict `v` (see `demo_deck.json`).
+"""
 import io
 
 import numpy as np
-
-from broadbox import File, not_comparable
-
-# A simulated colony picker: a 3D printer with a floating pin, a fixed camera looking straight down at an agar dish
-# on a smooth PEI print sheet with its printed grid lines, a rack holding two culture tubes, and an ethanol wash box. Every range and noise
-# level that `instances` and `oracle` draw from is a hidden setting in private/variants.json, read through
-# `variant` and `context.variant`.
 
 IMAGE_W, IMAGE_H = 2000, 1600          # camera image size in pixels; (0, 0) is the top-left corner
 STEP_MM = 0.25                         # spacing of the points checked along each move of a submitted protocol
@@ -253,12 +252,11 @@ def render_views(hidden, v, x, y, z_tip):
 
 # --- One experiment -----------------------------------------------------------------------------------------------
 
-def oracle(request, hidden, context):
+def oracle(request, hidden, v, rng):
     """One experiment: the nozzle starts at the start position and follows the requested moves until it finishes or
     the pin first hits something. Back come what happened on the way, where the pin ended, and what the camera
     (heights_given) or the two cameras (image_only) see there."""
-    v, pin = context.variant, hidden["pin"]
-    rng = context.rng()
+    pin = hidden["pin"]
     events, crash, _, end = trace(hidden, v, request["moves"])
 
     def height(h):
@@ -275,8 +273,7 @@ def oracle(request, hidden, context):
               "final_position": [round(x, 2), round(y, 2), height(z_tip)]}
     if v.get("image_only"):
         top, side = render_views(hidden, v, x, y, z_tip)
-        report["top_image"] = File("top.png", top, "image/png")
-        report["side_image"] = File("side.png", side, "image/png")
+        report["top_image"], report["side_image"] = top, side      # PNG bytes
         return report
 
     cam, noise = hidden["camera"], v["pixel_noise"]
@@ -389,13 +386,13 @@ def milestones(events, tube_names):
     return done, pure
 
 
-def evaluate(hidden, submission, context):
-    v = context.variant
-    events, crash = run_protocol(hidden, v, submission["moves"])
+def score(hidden, v, moves, experiments_used=0):
+    """Score a protocol (a list of {step, x, y, z} nozzle positions) on the true deck."""
+    events, crash = run_protocol(hidden, v, moves)
     done, pure = milestones(events, sorted(hidden["tubes"]))
     # Moves that change the pin's position; repeated positions (used to fill unused steps) are free.
     pos, used, distance = np.array(v["start_mm"], float), 0, 0.0
-    for m in sorted(submission["moves"], key=lambda m: m.get("step", 0)):
+    for m in sorted(moves, key=lambda m: m.get("step", 0)):
         target = np.array([m["x"], m["y"], m["z"]], float)
         step = float(np.linalg.norm(target - pos))
         if step > 1e-6:
@@ -406,9 +403,10 @@ def evaluate(hidden, submission, context):
     if done == 6 and parked and not crash:
         done = 7
     finished = done == 7
-    return {"moves_used": float(used if finished else len(submission["moves"])),
+    return {"moves_used": float(used if finished else len(moves)),
             "distance_mm": distance if finished else float(v["failed_distance_mm"]),   # a failure counts as a huge distance
             # A protocol that fails counts as one more experiment than the budget allows.
-            "experiments_used": float(len(getattr(context, "log", None) or [])) if finished
+            "experiments_used": float(experiments_used) if finished
             else float(v["experiment_budget"] + 1),
-            "protocol_steps": done / 7, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0}
+            "protocol_steps": done / 7, "crashed": 1.0 if crash else 0.0, "tubes_pure": 1.0 if pure else 0.0,
+            "crash": crash}

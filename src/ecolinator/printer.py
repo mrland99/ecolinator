@@ -153,15 +153,16 @@ class Printer:
         self.move_to(*PARK)
 
 
-if __name__ == "__main__":
+def main(argv=None):
+    """Wait for the printer, optionally raise Z (--raise MM), home on an empty bed and park high."""
     import sys
-
+    argv = sys.argv[1:] if argv is None else argv
     p = Printer()
     try:
         print("Waiting for printer (clear the LCD prompt if shown)...", flush=True)
         p.wait_ready()
-        if "--raise" in sys.argv:
-            dz = float(sys.argv[sys.argv.index("--raise") + 1])
+        if "--raise" in argv:
+            dz = float(argv[argv.index("--raise") + 1])
             print(f"Raising Z by {dz} mm before homing", flush=True)
             p.raise_unhomed(dz)
         print("Homing (G28 W)...", flush=True)
@@ -172,3 +173,7 @@ if __name__ == "__main__":
         print("Parked at", p.position(), flush=True)
     finally:
         p.close()
+
+
+if __name__ == "__main__":
+    main()

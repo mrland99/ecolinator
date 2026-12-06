@@ -7,7 +7,7 @@
   session and keep it open.
 
 ## Motion safety rules (mandatory)
-All printer motion goes through `ecolinator/printer.py`. Never send raw
+All printer motion goes through `src/ecolinator/printer.py`. Never send raw
 `G0`/`G1` moves or write a separate serial script that moves axes.
 If a new motion feature is needed, add it to `printer.py` so it keeps these rules:
 
@@ -30,10 +30,12 @@ Deck heights and positions (`TRAVEL_Z`, `PARK`, zone coordinates) live as
 constants at the top of `printer.py`; update them there, not in callers.
 
 ## Layout
-- `ecolinator/printer.py`: the only module that talks to the printer.
-  Run `python -m ecolinator.printer` to wait for the LCD prompt, home and park.
-- `sandbox/`: the BroadBox simulation sandbox (simulator, spec, strategies).
-  Its hidden-world settings (`private/variants.json`) are never committed.
-- `docs/colony-picker-plan.pdf`: the original pre-hackathon plan (deck layout,
-  Z calibration, pin head). Some of it was superseded during the build.
-- `docs/media/`: figures and GIFs used by the README.
+- `src/ecolinator/printer.py`: the only module that talks to the printer.
+  Run `python scripts/home_and_park.py` to wait for the LCD prompt, home and park.
+- `src/ecolinator/sim/`: the simulator (no hardware). `demo_deck.json` holds the
+  public demo settings; the hidden scoring settings are never committed.
+- `demo.ipynb`: walkthrough of the simulator. Re-run it with
+  `jupyter nbconvert --to notebook --execute --inplace demo.ipynb` after changing the simulator.
+- `scripts/`: command-line entry points.
+- `docs/SPECIFICATION.md`: the simulator's design. `docs/colony-picker-plan.pdf`:
+  the original pre-hackathon plan, partly superseded. `docs/media/`: README figures.

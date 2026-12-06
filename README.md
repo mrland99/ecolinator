@@ -7,8 +7,8 @@ sub-millimetre precision.
 
 The repo has two parts:
 
-1. **Hardware control**: a safe-motion driver for the printer (`ecolinator/printer.py`).
-2. **A simulation sandbox** (`sandbox/`): a virtual copy of the deck where an AI agent has to work out where
+1. **Hardware control**: a safe-motion driver for the printer (`src/ecolinator/printer.py`).
+2. **A simulator** (`src/ecolinator/sim/`, demo in [`demo.ipynb`](demo.ipynb)): a virtual copy of the deck where an AI agent has to work out where
    everything is from pictures and a few test moves. It then hands in a crash-free picking protocol.
 
 | The real printer | The simulated protocol |
@@ -20,7 +20,7 @@ Built at the BroadBox science-sandbox hackathon (December 2026).
 ## Hardware: making a printer safe around labware
 
 Tubes, plates and an ethanol box sit on the bed, so one careless move means a broken tube or a bent pin.
-Every motion command goes through a single module, `ecolinator/printer.py`, and it enforces a few rules:
+Every motion command goes through a single module, `src/ecolinator/printer.py`, and it enforces a few rules:
 
 - **Lift, travel, lower.** Every XY move first rises to a safe travel height, crosses at that height, and only then
   descends vertically.
@@ -41,11 +41,11 @@ The original pre-hackathon plan (deck layout, Z calibration and pin head designs
 [`docs/colony-picker-plan.pdf`](docs/colony-picker-plan.pdf). The build changed along the way: culture tubes replaced
 the 96-well plate, and the bed's printed grid and pin dimples replaced the ArUco markers.
 
-## Simulation sandbox: can an AI agent learn to drive the robot?
+## Simulator: can an AI agent learn to drive the robot?
 
-`sandbox/` is a [BroadBox](https://github.com/BroadSandbox/broadbox-starter) science sandbox: a hidden, randomised
-world that an AI agent explores through a budget of experiments. Each world places the dish, colonies, tubes and
-ethanol box a little differently and gives the pin a different length. The agent has to:
+`src/ecolinator/sim/` is a simulated copy of the deck. An AI agent has to work out where everything is from a few
+experiments, then hand in a picking protocol. Each deck is randomised from a seed: the dish, colonies, tubes and
+ethanol box sit a little differently, and the heights, camera and pin length all change. The agent has to:
 
 1. Run up to 20 experiments. Each one is a list of nozzle moves that is replayed until it finishes or the pin hits
    something. Back come pictures of the deck (or camera pixel positions), the height where the pin stopped, and any
@@ -54,8 +54,7 @@ ethanol box a little differently and gives the pin a different length. The agent
 3. Hand in one protocol: pick a colony, dip it into tube 1, rinse, pick a different colony, dip it into tube 2,
    rinse, and return to the start.
 
-The main score is the distance the nozzle travels, and only protocols that finish without a crash count. Moves used,
-experiments used, steps completed and whether each tube got exactly one colony are reported beside it. Touching a
+The main score is the distance the nozzle travels, and only protocols that finish without a crash count. Touching a
 tube, the dish, the rack or the bed, going more than 2 mm into the agar, or dragging sideways through it all count as
 crashes.
 
@@ -67,43 +66,54 @@ There are two versions:
   camera's height and position are hidden, so mapping the photo with the flat bed grid alone lands picks off their
   colonies.
 
-The full design is in [`sandbox/SPECIFICATION.md`](sandbox/SPECIFICATION.md), and the agent's exact instructions are
-in `sandbox/instructions-*.md`. Two baseline strategies are in `sandbox/strategies/`. The built-in reference protocol
-finishes all seven steps without a crash in about 1,450 to 1,480 mm of travel.
+**[`demo.ipynb`](demo.ipynb)** walks through one deck: the true layout, the exact text and numbers the agent is
+given, an experiment with its camera pictures, a baseline agent's protocol, and how it scores against a protocol
+planned with the true deck. The baseline agent finishes 14 of 20 image-only demo decks and 20 of 20 heights-given
+ones.
 
-The parameter ranges that generate the hidden worlds are kept out of this repo, so the sandbox can still be used as
-a fair test.
+The decks in this repo come from public demo settings (`src/ecolinator/sim/demo_deck.json`). The settings used to
+score agents at the hackathon are kept private, so the benchmark stays fair. The full design is in
+[`docs/SPECIFICATION.md`](docs/SPECIFICATION.md). The simulator began as a
+[BroadBox](https://github.com/BroadSandbox/broadbox-starter) science sandbox, and the git history keeps that
+version.
 
-On day two the team extended the sandbox with a nozzle-mounted camera, a step verifier and scored AI-agent trials,
-mostly built by Talha, on [this branch](https://github.com/mrland99/broadbox-starter/tree/talha/nozzle-camera).
+On day two the team extended it with a nozzle-mounted camera, a step verifier and scored AI-agent trials, mostly
+built by Talha, on [this branch](https://github.com/mrland99/broadbox-starter/tree/talha/nozzle-camera).
 
 ## Repo layout
 
 ```
-ecolinator/printer.py    safe-motion printer driver (standard library only)
-sandbox/sandbox.py       world generator, simulator, renderer and scorer
-sandbox/SPECIFICATION.md what the agent must discover and how it is scored
-sandbox/strategies/      baseline agent strategies
-sandbox/examples/        example requests, reports and submissions
-docs/                    original hardware plan and README figures
-CLAUDE.md                motion-safety rules for AI coding agents working on the printer
+demo.ipynb                      walkthrough of the simulator
+src/ecolinator/printer.py       safe-motion printer driver (standard library only)
+src/ecolinator/sim/world.py     deck generator, physics, cameras and scoring
+src/ecolinator/sim/simulator.py one deck as a session: agent inputs, experiments, score
+src/ecolinator/sim/baselines.py baseline agents
+src/ecolinator/sim/render.py    deck plots and GIFs
+scripts/                        command-line entry points
+docs/                           design spec, original hardware plan, README figures
+CLAUDE.md                       motion-safety rules for AI coding agents working on the printer
 ```
 
 ## Quick start
 
-Drive the printer. It waits for you to clear the LCD prompt, homes on an empty bed with the pin off, and parks high:
-
 ```bash
-python -m ecolinator.printer
+pip install -e ".[notebook]"
+jupyter notebook demo.ipynb
 ```
 
-The sandbox runs inside the BroadBox framework. Install
-[broadbox-starter](https://github.com/BroadSandbox/broadbox-starter), then `pip install -r sandbox/requirements.txt`.
+Or run one deck from the command line, and save the baseline agent's protocol as a GIF:
+
+```bash
+python scripts/run_simulation.py --version image_only --seed 1 --gif run.gif
+```
+
+To drive the real printer, run `python scripts/home_and_park.py`. It waits for you to clear the LCD prompt, homes on
+an empty bed with the pin off, and parks high.
 
 ## Credits
 
-Sandbox specification by Max Land, Meril and Talha. Thanks to the BroadBox hackathon organisers for the sandbox
-framework.
+Simulator specification by Max Land, Meril and Talha. Thanks to the BroadBox hackathon organisers for the sandbox
+framework it started in.
 
 ## License
 
