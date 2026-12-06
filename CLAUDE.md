@@ -31,11 +31,11 @@ constants at the top of `printer.py`; update them there, not in callers.
 
 ## Layout
 - `src/ecolinator/printer.py`: the only module that talks to the printer.
-  Run `python scripts/home_and_park.py` to wait for the LCD prompt, home and park.
+  Run `python src/scripts/home_and_park.py` to wait for the LCD prompt, home and park.
 - `src/ecolinator/sim/`: the simulator (no hardware). `demo_deck.json` holds the
   public demo settings; the hidden scoring settings are never committed.
 - `demo.ipynb`: walkthrough of the simulator. Re-run it with
   `jupyter nbconvert --to notebook --execute --inplace demo.ipynb` after changing the simulator.
-- `scripts/`: command-line entry points.
+- `src/scripts/`: command-line entry points.
 - `docs/SPECIFICATION.md`: the simulator's design. `docs/colony-picker-plan.pdf`:
-  the original pre-hackathon plan, partly superseded. `docs/media/`: README figures.
+  the original pre-hackathon plan, partly superseded. `src/media/`: README figures.

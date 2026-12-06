@@ -13,7 +13,7 @@ The repo has two parts:
 
 | The real printer | The simulated protocol |
 |:---:|:---:|
-| <img src="docs/media/printer_run.gif" width="240" alt="Prusa printer dipping a pin into culture tubes"> | <img src="docs/media/simulated_run.gif" width="520" alt="Simulated top and side view of a successful picking protocol"> |
+| <img src="src/media/printer_run.gif" width="240" alt="Prusa printer dipping a pin into culture tubes"> | <img src="src/media/simulated_run.gif" width="520" alt="Simulated top and side view of a successful picking protocol"> |
 
 Built at the BroadBox science-sandbox hackathon (December 2026).
 
@@ -33,9 +33,9 @@ Every motion command goes through a single module, `src/ecolinator/printer.py`, 
 To map camera pixels to printer millimetres, the pin pokes three dimples into the agar. Their pixel and millimetre
 positions fix the mapping, which turns any colony seen by the camera into a pick target:
 
-<img src="docs/media/dimple_calibration.png" width="640" alt="Three dimples poked into agar map pixels to millimetres">
+<img src="src/media/dimple_calibration.png" width="640" alt="Three dimples poked into agar map pixels to millimetres">
 
-<img src="docs/media/tubes_and_colony.png" width="640" alt="Camera views of the culture tubes and the agar plate">
+<img src="src/media/tubes_and_colony.png" width="640" alt="Camera views of the culture tubes and the agar plate">
 
 The original pre-hackathon plan (deck layout, Z calibration and pin head designs) is in
 [`docs/colony-picker-plan.pdf`](docs/colony-picker-plan.pdf). The build changed along the way: culture tubes replaced
@@ -89,8 +89,9 @@ src/ecolinator/sim/world.py     deck generator, physics, cameras and scoring
 src/ecolinator/sim/simulator.py one deck as a session: agent inputs, experiments, score
 src/ecolinator/sim/baselines.py baseline agents
 src/ecolinator/sim/render.py    deck plots and GIFs
-scripts/                        command-line entry points
-docs/                           design spec, original hardware plan, README figures
+src/scripts/                    command-line entry points
+src/media/                      README figures and GIFs
+docs/                           design spec and original hardware plan
 CLAUDE.md                       motion-safety rules for AI coding agents working on the printer
 ```
 
@@ -104,10 +105,10 @@ jupyter notebook demo.ipynb
 Or run one deck from the command line, and save the baseline agent's protocol as a GIF:
 
 ```bash
-python scripts/run_simulation.py --version image_only --seed 1 --gif run.gif
+python src/scripts/run_simulation.py --version image_only --seed 1 --gif run.gif
 ```
 
-To drive the real printer, run `python scripts/home_and_park.py`. It waits for you to clear the LCD prompt, homes on
+To drive the real printer, run `python src/scripts/home_and_park.py`. It waits for you to clear the LCD prompt, homes on
 an empty bed with the pin off, and parks high.
 
 ## Credits

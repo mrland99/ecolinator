@@ -16,6 +16,7 @@ notebook = ["jupyter"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["ecolinator*"]
 
 [tool.setuptools.package-data]
 "ecolinator.sim" = ["demo_deck.json", "instructions/*.md"]

@@ -1,6 +1,6 @@
 """Run the colony-picker simulator end to end on one demo deck.
 
-    python scripts/run_simulation.py --version image_only --seed 1 --gif simulated_run.gif
+    python src/scripts/run_simulation.py --version image_only --seed 1 --gif simulated_run.gif
 
 Builds a deck, lets the baseline agent run experiments and hand in a protocol, scores it against the reference
 protocol and a shortcut agent, and optionally saves an animated GIF of the agent's protocol.
@@ -9,7 +9,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ecolinator.sim import Simulator, grid_shortcut, probe_then_protocol  # noqa: E402
 
