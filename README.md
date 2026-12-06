@@ -37,8 +37,9 @@ positions fix the mapping, which turns any colony seen by the camera into a pick
 
 <img src="docs/media/tubes_and_colony.png" width="640" alt="Camera views of the culture tubes and the agar plate">
 
-The full hardware plan (deck layout, Z calibration and the pin head) is in
-[`docs/colony-picker-plan.pdf`](docs/colony-picker-plan.pdf).
+The original pre-hackathon plan (deck layout, Z calibration and pin head designs) is in
+[`docs/colony-picker-plan.pdf`](docs/colony-picker-plan.pdf). The build changed along the way: culture tubes replaced
+the 96-well plate, and the bed's printed grid and pin dimples replaced the ArUco markers.
 
 ## Simulation sandbox: can an AI agent learn to drive the robot?
 
@@ -84,7 +85,7 @@ sandbox/sandbox.py       world generator, simulator, renderer and scorer
 sandbox/SPECIFICATION.md what the agent must discover and how it is scored
 sandbox/strategies/      baseline agent strategies
 sandbox/examples/        example requests, reports and submissions
-docs/                    hardware plan and figures
+docs/                    original hardware plan and README figures
 CLAUDE.md                motion-safety rules for AI coding agents working on the printer
 ```
 

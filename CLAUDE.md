@@ -34,5 +34,6 @@ constants at the top of `printer.py`; update them there, not in callers.
   Run `python -m ecolinator.printer` to wait for the LCD prompt, home and park.
 - `sandbox/`: the BroadBox simulation sandbox (simulator, spec, strategies).
   Its hidden-world settings (`private/variants.json`) are never committed.
-- `docs/colony-picker-plan.pdf`: the hackathon plan (deck layout, Z
-  calibration, ArUco marker calibration, pin head).
+- `docs/colony-picker-plan.pdf`: the original pre-hackathon plan (deck layout,
+  Z calibration, pin head). Some of it was superseded during the build.
+- `docs/media/`: figures and GIFs used by the README.
