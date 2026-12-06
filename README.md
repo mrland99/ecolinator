@@ -11,7 +11,7 @@ The repo has two parts:
 2. **A simulator** (`src/ecolinator/sim/`, demo in [`demo.ipynb`](demo.ipynb)): a virtual copy of the deck where an AI agent has to work out where
    everything is from pictures and a few test moves. It then hands in a crash-free picking protocol.
 
-| The real printer | The simulated protocol |
+| The real printer (4x speed) | The simulated protocol |
 |:---:|:---:|
 | <img src="src/media/printer_run.gif" width="240" alt="Prusa printer dipping a pin into culture tubes"> | <img src="src/media/simulated_run.gif" width="520" alt="Simulated top and side view of a successful picking protocol"> |
 
@@ -30,16 +30,36 @@ Every motion command goes through a single module, `src/ecolinator/printer.py`, 
 - **One serial connection per session.** Opening the port reboots the printer's board and loses homing, so the
   driver keeps a single connection open.
 
-To map camera pixels to printer millimetres, the pin pokes three dimples into the agar. Their pixel and millimetre
-positions fix the mapping, which turns any colony seen by the camera into a pick target:
-
-<img src="src/media/dimple_calibration.png" width="640" alt="Three dimples poked into agar map pixels to millimetres">
-
-<img src="src/media/tubes_and_colony.png" width="640" alt="Camera views of the culture tubes and the agar plate">
-
 The original pre-hackathon plan (deck layout, Z calibration and pin head designs) is in
 [`docs/colony-picker-plan.pdf`](docs/colony-picker-plan.pdf). The build changed along the way: culture tubes replaced
 the 96-well plate, and the bed's printed grid and pin dimples replaced the ArUco markers.
+
+## A real run
+
+This follows one run on the real printer, from photos to cultured tubes.
+
+**1. Real-world input.** The agent is given photos of the deck: the agar plate, the two culture tubes in their
+printed holders, and the ethanol wash.
+
+<img src="src/media/real_deck.jpg" width="720" alt="Photos of the printer deck with an agar plate, two culture tubes and an ethanol box">
+
+**2. Agent analysis.** The agent picks colonies to target and corrects for the camera angle so that distances in the
+photo map to true distances on the bed.
+
+<img src="src/media/tubes_and_colony.png" width="720" alt="Camera views of the culture tubes and the agar plate with selected colonies">
+
+**3. Extra calibration.** Colony picking needed one more step. The pin pokes three dimples into the agar, and their
+pixel and millimetre positions fix the mapping from camera pixels to a pick target.
+
+<img src="src/media/dimple_calibration.png" width="640" alt="Three dimples poked into agar map pixels to millimetres">
+
+**4. The agent in action,** in the GIF at the top (real footage, sped up 4x). The pin picks a colony, dips it into
+a tube, rinses in ethanol, and repeats for the second tube.
+
+**5. Success.** We cultured the tubes overnight and then centrifuged them. The bacterial pellets show the picked
+colonies grew.
+
+<img src="src/media/cultured_tubes.jpg" width="560" alt="Culture tubes after overnight growth and centrifuging">
 
 ## Simulator: can an AI agent learn to drive the robot?
 
